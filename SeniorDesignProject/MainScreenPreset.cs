@@ -226,23 +226,30 @@ namespace SeniorDesignProject
             string ID = null;
             if(host != null)
             {
-                //ID = host.steamApplication.AppId.ToString();
-                foreach(SteamApp app in host.steamApps)
+                ID = host.steamApplication.AppId.ToString();
+                foreach (SteamApp app in host.steamApps)
                 {
-                    ID = app.AppId.ToString();
+                    //ID = app.AppId.ToString();
 
-                    JSONReader fileReader = new JSONReader();
-                    GameInstance game = fileReader.getGameData(ID);
+                    //JSONReader fileReader = new JSONReader();
+                    //GameInstance game = fileReader.getGameData(ID);
 
-                    if (game != null)
-                    {
-                        db.addEntry(game);
-                    }
+                    //if (game != null)
+                    //{
+                    //    db.addEntry(game);
+                    //}
                 }
             }
 
-            // Take the ID and read the JSON and get the game file
+            JSONReader fileReader = new JSONReader();
+            GameInstance game = fileReader.getGameData(ID);
 
+
+            // Take the ID and read the JSON and get the game file
+            if (game != null)
+            {
+                db.addEntry(game);
+            }
 
 
             //JSONReader fileReader = new JSONReader();
