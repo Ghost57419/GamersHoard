@@ -189,6 +189,9 @@
     <Compile Include="SteamApp.cs" />
     <Compile Include="SteamServices.cs" />
     <Compile Include="Theme.cs" />
+    <EmbeddedResource Include="AppHost.resx">
+      <DependentUpon>AppHost.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="databaseInstance.resx">
       <DependentUpon>databaseInstance.cs</DependentUpon>
     </EmbeddedResource>
