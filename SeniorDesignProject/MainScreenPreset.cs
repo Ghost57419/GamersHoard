@@ -221,7 +221,7 @@ namespace SeniorDesignProject
             string ID = steamGames.retrieveID("counterstrike");
             // Take the ID and read the JSON and get the game file
             JSONReader fileReader = new JSONReader();
-            GameInstance game = fileReader.getGameData(ID);
+            GameInstance game = fileReader.getSteamGame(ID);
             // Add the game
             if (game != null)
             {

@@ -124,10 +124,6 @@ public class SteamService
 			appID + ".json"
 		);
 
-        Console.WriteLine(steamDictionary.retrieveID("counterstrike"));
-
-        File.WriteAllText(filePath, json);
-
-        Console.WriteLine("Saving files to: " + folderPath);
+		File.WriteAllText(filePath, json);
     }
 }

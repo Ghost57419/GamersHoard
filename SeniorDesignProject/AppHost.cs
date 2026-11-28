@@ -30,6 +30,42 @@ namespace SeniorDesignProject
 
         private async void AppHost_Load(object sender, EventArgs e)
         {
+            string rawgAPIkey = "";
+
+            RawgService rawgService = new RawgService(rawgAPIkey);
+
+            try
+            {
+                // Search for Portal 2
+                List<RawGame> games =
+                    await rawgService.SearchGamesAsync("Portal 2");
+
+                // Display the search results
+                foreach (RawGame Rgame in games)
+                {
+                    Console.WriteLine("RAWG ID" + Rgame.ID);
+                    Console.WriteLine("Game Name: " + Rgame.Name);
+                    Console.WriteLine("Release Date: " + Rgame.Released);
+                    Console.WriteLine("Rating: " + Rgame.Rating);
+                    Console.WriteLine("-----------------------------");
+                }
+                // Retrieve and save the first matching game's JSON
+                if (games.Count > 0)
+                {
+                    await rawgService.SaveGameDetailsAsync(games[0].ID);
+
+                    Console.WriteLine("Game JSON saved successfully!");
+                }
+                else
+                {
+                    Console.WriteLine("No games were found.");
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("RAWG API Error: " + ex.Message);
+            }
+
             string steamAPIkey = "FFD6CDF82914056731409CE473D539F4";
 
             SteamService steamService = new SteamService(steamAPIkey);
@@ -42,6 +78,7 @@ namespace SeniorDesignProject
 
                 await Task.Delay(2000);
             }
+
         }
     }
 }
