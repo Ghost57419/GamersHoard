@@ -13,6 +13,8 @@ namespace SeniorDesignProject
 {
     public class AppHost : Form
     {
+        public SteamApp steamApplication;
+        public List<SteamApp> steamApps = new List<SteamApp>();
         public AppHost()
         {
             Text = "Senior Design Project";
@@ -26,6 +28,8 @@ namespace SeniorDesignProject
             home.Dock = DockStyle.Fill;
             Controls.Add(home);
             Load += AppHost_Load;
+
+
         }
 
         private async void AppHost_Load(object sender, EventArgs e)
@@ -34,14 +38,33 @@ namespace SeniorDesignProject
 
             SteamService steamService = new SteamService(steamAPIkey);
 
-            List<SteamApp> steamApps = await steamService.GetAppListAsync();
+            steamApps = await steamService.GetAppListAsync();
 
             foreach(SteamApp app in steamApps)
             {
+                steamApplication = app;
                 await steamService.SaveAppDetailsAsync(app.AppId, app.Name);
 
                 await Task.Delay(2000);
             }
+        }
+
+        private void InitializeComponent()
+        {
+            this.SuspendLayout();
+            // 
+            // AppHost
+            // 
+            this.ClientSize = new System.Drawing.Size(284, 261);
+            this.Name = "AppHost";
+            this.Load += new System.EventHandler(this.AppHost_Load_1);
+            this.ResumeLayout(false);
+
+        }
+
+        private void AppHost_Load_1(object sender, EventArgs e)
+        {
+
         }
     }
 }
