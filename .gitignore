@@ -1,0 +1,15 @@
+# Visual Studio
+.vs/
+bin/
+obj/
+
+# NuGet packages
+**/[Pp]ackages/*
+!**/[Pp]ackages/build/
+
+# Playwright browser downloads
+.playwright/
+
+# User-specific files
+*.user
+*.suo
