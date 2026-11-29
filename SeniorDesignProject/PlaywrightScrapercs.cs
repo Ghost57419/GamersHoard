@@ -53,11 +53,14 @@ namespace SeniorDesignProject
             }
 
         }
-        public async Task<List<string>> GetProductsAsync(string url)
+        public async Task<List<GameStopData>> GetProductsAsync(string url)
         {
+            bool hasNextPage = true;
+
             await InstallChromiumAsync();
 
-            List<string> products = new List<string>();
+            // Store GameStop product information.
+            List<GameStopData> products = new List<GameStopData>();
 
             IPlaywright playwright = await Playwright.CreateAsync();
             IBrowser browser = null;
@@ -68,7 +71,7 @@ namespace SeniorDesignProject
                 browser = await playwright.Chromium.LaunchAsync(
                     new BrowserTypeLaunchOptions
                     {
-                        Headless = false
+                        Headless = true
                     });
 
                 // Create a new browser page.
@@ -103,24 +106,75 @@ namespace SeniorDesignProject
                     return products;
                 }
 
-                // Locate all product containers.
-                ILocator productElements =
-                    page.Locator(".product-grid-tile-wrapper");
-
-                int productCount = await productElements.CountAsync();
-
-                Debug.WriteLine("Products found: " + productCount);
-
-                // Extract the text from each product container.
-                for (int i = 0; i < productCount; i++)
+                // Retrieve products from each page.
+                while (hasNextPage)
                 {
-                    string productText =
-                        await productElements.Nth(i).InnerTextAsync();
+                    // Locate all product containers.
+                    ILocator productElements =
+                        page.Locator(".product-tile");
 
-                    products.Add(productText);
+                    int productCount =
+                        await productElements.CountAsync();
 
-                    Debug.WriteLine(productText);
-                    Debug.WriteLine("----------------------");
+                    // Extract information from each product container.
+                    for (int i = 0; i < productCount; i++)
+                    {
+                        ILocator product = productElements.Nth(i);
+
+                        string title = await product.GetAttributeAsync(
+                            "data-cnstrc-item-name");
+
+                        string price = await product.GetAttributeAsync(
+                            "data-cnstrc-item-price");
+
+                        // Create a GameStopData object.
+                        GameStopData game = new GameStopData();
+
+                        game.GameSName = title;
+
+                        if (decimal.TryParse(price, out decimal parsedPrice))
+                        {
+                            game.GameSPrice = parsedPrice;
+                        }
+
+                        // Display retrieved information.
+                        Console.WriteLine("Title: " + game.GameSName);
+                        Console.WriteLine("Price: $" + game.GameSPrice);
+                        Console.WriteLine("----------------------");
+
+                        // Add product to the list.
+                        products.Add(game);
+                    }
+
+                    // Locate the Next page link.
+                    ILocator nextButton =
+                        page.Locator("[data-test-id='link-right-arrow']");
+
+                    if (await nextButton.CountAsync() == 0)
+                    {
+                        hasNextPage = false;
+                    }
+                    else
+                    {
+                        string nextUrl =
+                            await nextButton.GetAttributeAsync("href");
+
+                        if (string.IsNullOrEmpty(nextUrl))
+                        {
+                            hasNextPage = false;
+                        }
+                        else
+                        {
+                            await page.GotoAsync(nextUrl, new PageGotoOptions
+                            {
+                                WaitUntil = WaitUntilState.DOMContentLoaded,
+                                Timeout = 30000
+                            });
+
+                            await page.WaitForSelectorAsync(
+                                ".product-grid-tile-wrapper .product-tile");
+                        }
+                    }
                 }
             }
             finally
@@ -128,7 +182,7 @@ namespace SeniorDesignProject
                 // Close and dispose of the browser.
                 if (browser != null)
                 {
-                    await browser.DisposeAsync();
+                    await browser.CloseAsync();
                 }
 
                 // Dispose of the Playwright instance.

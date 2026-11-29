@@ -37,7 +37,7 @@ namespace SeniorDesignProject
             // Playwright Stuff
             PlaywrightScraper scraper = new PlaywrightScraper();
 
-            List<string> products = await scraper.GetProductsAsync(
+            List<GameStopData> products = await scraper.GetProductsAsync(
                 "https://www.gamestop.com/video-games"
                 );
 
