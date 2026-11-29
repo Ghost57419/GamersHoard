@@ -63,6 +63,7 @@ namespace SeniorDesignProject
     internal static class UiData
     {
         public static readonly List<LibraryData> Libraries = new List<LibraryData>();
+        public static readonly List<GameData> Catalog = new List<GameData>();
 
         static UiData()
         {
@@ -71,30 +72,41 @@ namespace SeniorDesignProject
 
             // Premade favorite games and stuff for testing
 
-            favorites.Games.Add(new GameData
+            GameData deusEx = new GameData
             {
                 Name = "Deus Ex (2000)",
                 Store = "Steam",
                 Price = 4.99m,
                 Description = "Really good game"
-            });
+            };
 
-            favorites.Games.Add(new GameData
+            GameData gta = new GameData
             {
                 Name = "GTA VI",
                 Store = "GameStop",
                 Price = 79.99m,
                 Description = "A big big game with a mature rating"
-            });
+            };
 
-            wishlist.Games.Add(new GameData
+            GameData yoMama = new GameData
             {
                 Name = "Yo mama",
                 Store = "Fanatical",
                 Price = 0.69m,
                 Description = "A good price"
-            });
+            };
 
+            // Add games to catalog
+            Catalog.Add(deusEx);
+            Catalog.Add(gta);
+            Catalog.Add(yoMama);
+
+            // Adding games to libraries
+            favorites.Games.Add(deusEx);
+            favorites.Games.Add (gta);
+            wishlist.Games.Add(yoMama);
+
+            // Adding libraries to library list
             Libraries.Add(favorites);
             Libraries.Add(wishlist);
         }
@@ -114,7 +126,8 @@ namespace SeniorDesignProject
 
         public static List<GameData> AllGames()
         {
-            return Libraries.SelectMany(l => l.Games).Distinct().ToList();
+            // Main screen displays entire game catalog
+            return Catalog.ToList();
         }
     }
 
