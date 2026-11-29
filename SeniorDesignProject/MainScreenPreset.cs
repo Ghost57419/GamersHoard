@@ -13,13 +13,25 @@ namespace SeniorDesignProject
 
         // Fraction of the total screen width the sidebar will take up
         private const float SidebarFraction = 0.215f;
+        private const CollapsedSidebarWidth = 64;
+
+        // Put text in search boxes as placeholder
+        private const string NavPlaceholder = "Search:";
+        private const string RecPlaceholder = "Search Recommendations:";
 
         private Font _buttonFont, _inputFont, _arrowFont;
 
+        private TableLayoutPanel _sidebar, _topBar;
+        private FlowLayoutPanel _gameFlow;
+        private bool _sidebarCollapsed;
+
+        private string _activeLibrary;
+        private GameFilter _filter;
+        private List<GameData> _games = new List<GameData>();
         public MainScreenPreset()
         {
             InitializeComponent();
-            // Ca
+
             ApplyLayout();
             ApplyTheme();
             ScaleUi();
@@ -33,29 +45,32 @@ namespace SeniorDesignProject
                 if (_arrowFont != null) _arrowFont.Dispose();
             };
 
-            int tempDatabase = 1;
+            RefreshLibraries();
+            LoadGames(null);
 
-            if (tempDatabase > 0)
-            {
-                databaseContainer.Visible = true;
+            //int tempDatabase = 1;
 
-                databaseInstance db1 = new databaseInstance();
-                db1.Dock = DockStyle.Top;
-                databaseContainer.Controls.Add(db1);
-            }
-            else
-            {
-                databaseContainer.Visible = false;
-            }
+            //if (tempDatabase > 0)
+            //{
+            //    databaseContainer.Visible = true;
 
-            if (tempDatabase > 0)
-            {
-                GameDisplayPnl.Visible = true;
+            //    databaseInstance db1 = new databaseInstance();
+            //    db1.Dock = DockStyle.Top;
+            //    databaseContainer.Controls.Add(db1);
+            //}
+            //else
+            //{
+            //    databaseContainer.Visible = false;
+            //}
 
-                gamePanel gdp = new gamePanel();
+            //if (tempDatabase > 0)
+            //{
+            //    GameDisplayPnl.Visible = true;
 
-                GameDisplayPnl.Controls.Add(gdp);
-            }
+            //    gamePanel gdp = new gamePanel();
+
+            //    GameDisplayPnl.Controls.Add(gdp);
+            //}
         }
 
         private void ApplyLayout()
@@ -136,13 +151,31 @@ namespace SeniorDesignProject
             serRec.Margin = new Padding(0);
             content.Controls.Add(serRec, 0, 0);
 
-            // scroll when too many games
+            // Game cards layout with wrapping
             GameDisplayPnl.Dock = DockStyle.Fill;
             GameDisplayPnl.Margin = new Padding(0, 8, 0, 0);
-            GameDisplayPnl.AutoScroll = true;
+
+            var gameFlow = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                AutoScroll = true,
+                WrapContents = true,
+                FlowDirection = FlowDirection.LeftToRight,
+                BackColor = Color.Transparent
+            };
+
+            GameDisplayPnl.Controls.Add(gameFlow);
             content.Controls.Add(GameDisplayPnl, 0, 1);
 
             splitContainer1.Panel2.Controls.Add(content);
+
+            //// scroll when too many games
+            //GameDisplayPnl.Dock = DockStyle.Fill;
+            //GameDisplayPnl.Margin = new Padding(0, 8, 0, 0);
+            //GameDisplayPnl.AutoScroll = true;
+            //content.Controls.Add(GameDisplayPnl, 0, 1);
+
+            //splitContainer1.Panel2.Controls.Add(content);
 
             // Debugging stuff to see if changes have been applied
             //sidebar.BackColor = Color.Magenta;
@@ -188,7 +221,14 @@ namespace SeniorDesignProject
             scale = Math.Max(0.6f, Math.Min(scale, 1.8f));
 
             // Sidebar stuff
-            int sidebar = (int)(splitContainer1.Width * SidebarFraction);
+            if (_sidebarCollapsed)
+            {
+                int sidebar = (int)(splitContainer1.Width * SidebarFraction);
+            }
+            else
+            {
+                int sidebar = CollapsedSidebarWidth;
+            }
             int max = splitContainer1.Width - splitContainer1.Panel2MinSize;
             splitContainer1.SplitterDistance = Math.Max(splitContainer1.Panel1MinSize, Math.Min(sidebar, max));
 
@@ -196,6 +236,41 @@ namespace SeniorDesignProject
             SetFont(ref _buttonFont, 12f * scale, FontStyle.Regular, btnHome, btnAdvSer, btnNewLib);
             SetFont(ref _inputFont, 12f * scale, FontStyle.Regular, serNav, serRec);
             SetFont(ref _arrowFont, 12f * scale, FontStyle.Bold, button1);
+        }
+
+        private void WireEvents()
+        {
+            button1.Click += (s, e) => ToggleSidebar();
+            btnAdvSer.Click += btnAdvSer_Click;
+
+            SetupPlaceholder(serNav, NavPlaceholder, RefreshLibraries);
+            SetupPlaceholder(serRec, RecPlaceholder, RenderGames);
+        }
+
+        private void SetupPlaceholder(TextBox box, string placeholder, Action onChange)
+        {
+            box.Enter += (s, e) =>
+            {
+                if (box.Text == placeholder)
+                {
+                    box.Text = "";
+                    box.ForeColor = Theme.TextPrimary;
+                }
+            };
+
+            box.Leave += (s, e) =>
+            {
+                if (box.Text.Length == 0)
+                {
+                    box.Text = placeholder;
+                    box.ForeColor = Theme.TextSecondary;
+                }
+            };
+
+            box.TextChanged += (s, e) =>
+            {
+                if (box.Text != placeholder) onChange();
+            };
         }
 
         private static void SetFont(ref Font cache, float size, FontStyle style, params Control[] targets)
