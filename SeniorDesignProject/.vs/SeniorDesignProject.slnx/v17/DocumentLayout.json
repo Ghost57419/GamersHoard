@@ -149,7 +149,8 @@
               "RelativeToolTip": "JSONReader.cs",
               "ViewState": "AgIAACYAAAAAAAAAAAAgwEMAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-25T20:58:45.973Z"
+              "WhenOpened": "2026-11-25T20:58:45.973Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
@@ -161,7 +162,8 @@
               "RelativeToolTip": "SteamServices.cs",
               "ViewState": "AgIAAGsAAAAAAAAAAAAwwH0AAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-25T19:40:45.807Z"
+              "WhenOpened": "2026-11-25T19:40:45.807Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
@@ -173,7 +175,8 @@
               "RelativeToolTip": "GameInstance.cs",
               "ViewState": "AgIAAAkAAAAAAAAAAAAAAAoAAAAoAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-15T01:52:31.472Z"
+              "WhenOpened": "2026-11-15T01:52:31.472Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
@@ -184,7 +187,8 @@
               "ToolTip": "C:\\Users\\thega\\Desktop\\GamersHoard\\SeniorDesignProject\\GamePanel.cs [Design]",
               "RelativeToolTip": "GamePanel.cs [Design]",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-10-29T15:33:54.221Z"
+              "WhenOpened": "2026-10-29T15:33:54.221Z",
+              "EditorCaption": " [Design]"
             },
             {
               "$type": "Document",
@@ -196,7 +200,8 @@
               "RelativeToolTip": "AppHost.cs",
               "ViewState": "AgIAAAYAAAAAAAAAAAAAACkAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-05T04:11:46.53Z"
+              "WhenOpened": "2026-11-05T04:11:46.53Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
@@ -208,7 +213,8 @@
               "RelativeToolTip": "DatabaseTool.cs",
               "ViewState": "AgIAAMkAAAAAAAAAAAAvwNcAAAATAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-15T00:21:59.424Z"
+              "WhenOpened": "2026-11-15T00:21:59.424Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
@@ -220,7 +226,8 @@
               "RelativeToolTip": "SteamApp.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-25T19:40:39.731Z"
+              "WhenOpened": "2026-11-25T19:40:39.731Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
@@ -245,7 +252,8 @@
               "RelativeToolTip": "MainScreen.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAE8AAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-05T02:10:54.158Z"
+              "WhenOpened": "2026-11-05T02:10:54.158Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
@@ -256,7 +264,8 @@
               "ToolTip": "C:\\Users\\thega\\Desktop\\GamersHoard\\SeniorDesignProject\\GameSearch.cs [Design]",
               "RelativeToolTip": "GameSearch.cs [Design]",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-10-29T15:02:49.471Z"
+              "WhenOpened": "2026-10-29T15:02:49.471Z",
+              "EditorCaption": " [Design]"
             },
             {
               "$type": "Document",
@@ -267,7 +276,8 @@
               "ToolTip": "C:\\Users\\thega\\Desktop\\GamersHoard\\SeniorDesignProject\\AppHost.cs [Design]",
               "RelativeToolTip": "AppHost.cs [Design]",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-19T23:32:56.457Z"
+              "WhenOpened": "2026-11-19T23:32:56.457Z",
+              "EditorCaption": " [Design]"
             },
             {
               "$type": "Document",
@@ -279,7 +289,8 @@
               "RelativeToolTip": "gamesDictionary.cs",
               "ViewState": "AgIAADAAAAAAAAAAAAAowDsAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-27T03:40:37.987Z"
+              "WhenOpened": "2026-11-27T03:40:37.987Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
@@ -291,7 +302,8 @@
               "RelativeToolTip": "Program.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAA8AAAArAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-05T03:56:50.93Z"
+              "WhenOpened": "2026-11-05T03:56:50.93Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
@@ -302,7 +314,8 @@
               "ToolTip": "C:\\Users\\thega\\Desktop\\GamersHoard\\SeniorDesignProject\\databaseInstance.cs [Design]",
               "RelativeToolTip": "databaseInstance.cs [Design]",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-10-29T15:44:13.981Z"
+              "WhenOpened": "2026-10-29T15:44:13.981Z",
+              "EditorCaption": " [Design]"
             },
             {
               "$type": "Document",
@@ -313,7 +326,8 @@
               "ToolTip": "C:\\Users\\thega\\Desktop\\GamersHoard\\SeniorDesignProject\\MainScreenPreset.cs [Design]",
               "RelativeToolTip": "MainScreenPreset.cs [Design]",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-05T02:26:08.421Z"
+              "WhenOpened": "2026-11-05T02:26:08.421Z",
+              "EditorCaption": " [Design]"
             },
             {
               "$type": "Document",
@@ -325,7 +339,8 @@
               "RelativeToolTip": "databaseInstance.cs",
               "ViewState": "AgIAABkAAAAAAAAAAAApwCEAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-15T01:52:34.163Z"
+              "WhenOpened": "2026-11-15T01:52:34.163Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
@@ -336,7 +351,8 @@
               "ToolTip": "C:\\Users\\thega\\Desktop\\GamersHoard\\SeniorDesignProject\\MainScreen.cs [Design]",
               "RelativeToolTip": "MainScreen.cs [Design]",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-15T03:59:05.234Z"
+              "WhenOpened": "2026-11-15T03:59:05.234Z",
+              "EditorCaption": " [Design]"
             },
             {
               "$type": "Document",
@@ -348,7 +364,8 @@
               "RelativeToolTip": "monitor.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAA8AAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-16T23:08:41.068Z"
+              "WhenOpened": "2026-11-16T23:08:41.068Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
@@ -371,7 +388,8 @@
               "RelativeToolTip": "packages\\SQLitePCLRaw.lib.e_sqlite3.3.53.3\\build\\net471\\SQLitePCLRaw.lib.e_sqlite3.props",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAUAAAAIAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003801|",
-              "WhenOpened": "2026-11-12T20:53:10.076Z"
+              "WhenOpened": "2026-11-12T20:53:10.076Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
@@ -383,7 +401,8 @@
               "RelativeToolTip": "packages.config",
               "ViewState": "AgIAAAQAAAAAAAAAAAAuwBsAAAALAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000601|",
-              "WhenOpened": "2026-11-15T01:39:22.091Z"
+              "WhenOpened": "2026-11-15T01:39:22.091Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
@@ -395,7 +414,8 @@
               "RelativeToolTip": "GameSearch.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAA8AAAAqAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-10-29T15:03:00.636Z"
+              "WhenOpened": "2026-10-29T15:03:00.636Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
@@ -407,7 +427,8 @@
               "RelativeToolTip": "Theme.cs",
               "ViewState": "AgIAAAcAAAAAAAAAAAAAABQAAAA2AAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-10-29T15:02:37.928Z"
+              "WhenOpened": "2026-10-29T15:02:37.928Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
@@ -419,7 +440,8 @@
               "RelativeToolTip": "GamePanel.cs",
               "ViewState": "AgIAABUAAAAAAAAAAAAnwC0AAAAJAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-10-29T15:45:50.119Z"
+              "WhenOpened": "2026-10-29T15:45:50.119Z",
+              "EditorCaption": ""
             }
           ]
         }

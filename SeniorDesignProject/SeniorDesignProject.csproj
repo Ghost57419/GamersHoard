@@ -88,6 +88,9 @@
     <Reference Include="Microsoft.Data.Sqlite, Version=10.0.15.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
       <HintPath>packages\Microsoft.Data.Sqlite.Core.10.0.15\lib\netstandard2.0\Microsoft.Data.Sqlite.dll</HintPath>
     </Reference>
+    <Reference Include="Microsoft.Playwright, Version=1.65.1.0, Culture=neutral, PublicKeyToken=db12f80f85d8ba23, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.Playwright.1.65.1\lib\netstandard2.0\Microsoft.Playwright.dll</HintPath>
+    </Reference>
     <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
       <HintPath>packages\Newtonsoft.Json.13.0.4\lib\net45\Newtonsoft.Json.dll</HintPath>
     </Reference>
@@ -267,7 +270,9 @@
     <Error Condition="!Exists('packages\SQLitePCLRaw.lib.e_sqlite3.3.53.3\build\net471\SQLitePCLRaw.lib.e_sqlite3.targets')" Text="$([System.String]::Format('$(ErrorText)', 'packages\SQLitePCLRaw.lib.e_sqlite3.3.53.3\build\net471\SQLitePCLRaw.lib.e_sqlite3.targets'))" />
     <Error Condition="!Exists('packages\SQLite.3.53.4\build\net471\SQLite.props')" Text="$([System.String]::Format('$(ErrorText)', 'packages\SQLite.3.53.4\build\net471\SQLite.props'))" />
     <Error Condition="!Exists('packages\SQLite.3.53.4\build\net471\SQLite.targets')" Text="$([System.String]::Format('$(ErrorText)', 'packages\SQLite.3.53.4\build\net471\SQLite.targets'))" />
+    <Error Condition="!Exists('packages\Microsoft.Playwright.1.65.1\build\Microsoft.Playwright.targets')" Text="$([System.String]::Format('$(ErrorText)', 'packages\Microsoft.Playwright.1.65.1\build\Microsoft.Playwright.targets'))" />
   </Target>
   <Import Project="packages\SQLitePCLRaw.lib.e_sqlite3.3.53.3\build\net471\SQLitePCLRaw.lib.e_sqlite3.targets" Condition="Exists('packages\SQLitePCLRaw.lib.e_sqlite3.3.53.3\build\net471\SQLitePCLRaw.lib.e_sqlite3.targets')" />
   <Import Project="packages\SQLite.3.53.4\build\net471\SQLite.targets" Condition="Exists('packages\SQLite.3.53.4\build\net471\SQLite.targets')" />
+  <Import Project="packages\Microsoft.Playwright.1.65.1\build\Microsoft.Playwright.targets" Condition="Exists('packages\Microsoft.Playwright.1.65.1\build\Microsoft.Playwright.targets')" />
 </Project>
