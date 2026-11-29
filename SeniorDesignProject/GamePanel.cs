@@ -12,13 +12,25 @@ using System.Windows.Forms;
 
 namespace SeniorDesignProject
 {
+    // Represents a game card on the main screen
     public partial class gamePanel : UserControl
     {
         private GameData _game;
         private Font _titleFont, _infoFont, _buttonFont;
+
+        // Used for adding a game card to another library
         private Button _addButton;
+
+        // Shows hovering text
         private ToolTip _tip = new ToolTip();
+
+        // List of libraries shown after addbutton is clicked
         private ContextMenuStrip _libraryMenu;
+
+        // Game added or removed
+        public event EventHandler LibraryChanged;
+
+        // Controls card scale
         private const float CardScale = 1.0f; // 1.0 normal, 10% increase per decimal point
 
         public gamePanel()
@@ -39,6 +51,7 @@ namespace SeniorDesignProject
             gameInstance.Dock = DockStyle.Fill;
 
 
+            // Get rid of fonts when card is gone
             this.Disposed += (s, e) =>
             {
                 if (_titleFont != null) _titleFont.Dispose();
@@ -47,12 +60,13 @@ namespace SeniorDesignProject
             };
         }
 
+        // Arrange card layout
         private void BuildLayout()
         {
             TableLayoutPanel grid = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill,
-                ColumnCount = 3,
+                ColumnCount = 3, // Includes gaps
                 RowCount = 5,
                 BackColor = Color.Transparent,
                 Margin = new Padding(0),
@@ -70,7 +84,6 @@ namespace SeniorDesignProject
             grid.RowStyles.Add(new RowStyle(SizeType.Percent, 6f)); // bottom gap
 
             //cover art spans card width
-
             gameArt.Dock = DockStyle.Fill;
             gameArt.Margin = new Padding(0);
             gameArt.SizeMode = PictureBoxSizeMode.Zoom;
@@ -78,11 +91,11 @@ namespace SeniorDesignProject
             grid.SetColumnSpan(gameArt, 3);
 
             // text labels fill rows and fonts scale
-
             _titleFont = new Font("Segoe UI", 10f * CardScale, FontStyle.Bold);
             _infoFont = new Font("Segoe UI", 8f * CardScale, FontStyle.Regular);
             _buttonFont = new Font("Segoe UI", 9f * CardScale, FontStyle.Regular);
 
+            // Properties for title
             title.AutoSize = false;
             title.AutoEllipsis = true;
             title.Dock = DockStyle.Fill;
@@ -91,6 +104,7 @@ namespace SeniorDesignProject
             title.Font = _titleFont;
             grid.Controls.Add(title, 1, 1);
 
+            // Properties for other details
             genre.AutoSize = false;
             genre.AutoEllipsis = true;
             genre.Dock = DockStyle.Fill;
@@ -100,7 +114,6 @@ namespace SeniorDesignProject
             grid.Controls.Add(genre, 1, 2);
 
             // Button row with details and add button
-
             TableLayoutPanel buttons = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill,
@@ -131,8 +144,7 @@ namespace SeniorDesignProject
             gameInstance.Controls.Add(grid);
         }
 
-       
-
+        // Sets text and image for a certain game
         internal void SetGame(GameData game)
         {
             _game = game;
@@ -146,7 +158,6 @@ namespace SeniorDesignProject
                 gameArt.Image = art;
             }
         }
-
 
         private void ApplyTheme()
         {
@@ -169,15 +180,11 @@ namespace SeniorDesignProject
 
             // Button
             Theme.StyleButton(gameDetails, primary: true);
-
         }
 
+        // Creates the "add to library" button
         private void BuildAddButton()
         {
-            //int gap = 6;
-            //int addWidth = gameDetails.Width * 30 / 100;
-            //gameDetails.Width = gameDetails.Width - addWidth - gap;
-
             _addButton = new Button
             {
                 Text = "+",
@@ -220,36 +227,74 @@ namespace SeniorDesignProject
             {
                 bool alreadyIn = lib.Games.Contains(_game);
 
-                ToolStripMenuItem item = new ToolStripMenuItem(lib.Name);
-                item.Checked = alreadyIn;
-                item.Enabled = !alreadyIn;
+                ToolStripMenuItem item = new ToolStripMenuItem(
+                    alreadyIn ? "Remove from " + lib.Name : "Add to " + lib.Name);
+                item.Checked = alreadyIn; // Checkmark showing if already in library
+                //item.Enabled = !alreadyIn;
                 item.BackColor = Theme.BgSurface;
                 item.ForeColor = alreadyIn ? Theme.TextMuted : Theme.TextPrimary;
-                item.Tag = lib;
-                item.Click += LibraryMenuItem_Click;
+                //item.Tag = lib;
+                //item.Click += LibraryMenuItem_Click;
+                item.Click += (s, ev) => ChangeMembership(lib, alreadyIn);
                 _libraryMenu.Items.Add(item);
             }
 
             _libraryMenu.Show(_addButton, new Point(0, _addButton.Height));
         }
 
-        private void LibraryMenuItem_Click(object sender, EventArgs e)
+        private void ChangeMembership(LibraryData lib, bool remove)
         {
-            ToolStripMenuItem item = (ToolStripMenuItem)sender;
-            LibraryData lib = (LibraryData)item.Tag;
+            string message;
 
-            if (!lib.Games.Contains(_game))
+            if (remove)
             {
-                lib.Games.Add(_game);
+                lib.Games.RemoveAll(gArt => gArt.Equals(_game));
+                message = "Removed from " + lib.Name;
+            }
+            else
+            {
+                if (!lib.Games.Contains(_game)) lib.Games.Add(_game);
+                message = "Added to " + lib.Name;
             }
 
-            // confirmation pop up
-            _tip.Show("Added to " + lib.Name, _addButton, 0, -_addButton.Height, 1500);
+            _tip.Show(message, _addButton, 0, -_addButton.Height, 1500);
 
+            this.BeginInvoke(new Action(() =>
+            {
+                if (LibraryChanged != null) LibraryChanged(this, EventArgs.Empty);
+            }));
         }
+                // Change this in one sec
+                //private void LibraryMenuItem_Click(object sender, EventArgs e)
+                //{
+                //    ToolStripMenuItem item = (ToolStripMenuItem)sender;
+                //    LibraryData lib = (LibraryData)item.Tag;
 
-       
-        
+                //    string message;
+                //    if (!lib.Games.Contains(_game))
+                //    {
+                //        lib.Games.Add(_game);
+                //        message = "Removed from " + lib.Name;
+                //    }
+                //    else
+                //    {
+                //        lib.Games.Add(_game);
+                //        message = "Added to " + lib.Name;
+                //    }
+
+                //    // confirmation pop up
+                //    _tip.Show(message, _addButton, 0, -_addButton.Height, 1500);
+
+                //    //redraw main screen to see updated library
+                //    this.BeginInvoke(new Action(() =>
+                //    {
+                //        if (LibraryChanged != null)
+                //        {
+                //            LibraryChanged(this, EventArgs.Empty);
+                //        }
+                //    }));
+                //}
+
         private void gameDetails01_Click(object sender, EventArgs e)
         {
 
@@ -257,7 +302,6 @@ namespace SeniorDesignProject
 
             if (_game != null) view.LoadGame(_game);
             Navigation.Show(this, view);
-
         }
 
         private void gameArt_Click(object sender, EventArgs e)

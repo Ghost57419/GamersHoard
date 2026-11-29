@@ -28,6 +28,22 @@ namespace SeniorDesignProject
         {
             ScreenshotPaths = new List<string>();
         }
+
+        public override bool Equals(object obj)
+        {
+            GameData other = obj as GameData;
+            if (other == null) return false;
+
+            return string.Equals(Name, other.Name, StringComparison.OrdinalIgnoreCase)
+                && string.Equals(Store, other.Store, StringComparison.OrdinalIgnoreCase);
+        }
+
+        public override int GetHashCode()
+        {
+            string n = (Name ?? "").ToLowerInvariant();
+            string s = (Store ?? "").ToLowerInvariant();
+            return n.GetHashCode() ^ (s.GetHashCode() * 31);
+        }
     }
 
     // Named game lists displayed on sidebar
@@ -42,6 +58,7 @@ namespace SeniorDesignProject
             Games = new List<GameData>();
         }
     }
+
     // Keep user library in memory while program runs
     internal static class UiData
     {
@@ -130,7 +147,6 @@ namespace SeniorDesignProject
     }
 
     // Loads an image file
-
     internal static class ImageLoader
     {
         public static Image TryLoad(string path)
@@ -324,6 +340,7 @@ namespace SeniorDesignProject
             return false;
         }
     }
+
 
     internal static class Dialogs
     {

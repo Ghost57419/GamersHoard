@@ -90,6 +90,7 @@ namespace SeniorDesignProject
             ShowCurrentImage();
         }
 
+
         private void StepImage(int delta)
         {
             if (_images.Count < 2)
@@ -103,7 +104,11 @@ namespace SeniorDesignProject
 
         private void ShowCurrentImage()
         {
-            if (_images.Count > 0) gameImg.Image = _images[_imageIndex];
+            if (_images.Count > 0)
+            {
+                gameImg.Image = _images[_imageIndex];
+            }
+
             lastImg.Enabled = nextImg.Enabled = _images.Count > 1;
         }
 

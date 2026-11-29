@@ -30,6 +30,7 @@ namespace SeniorDesignProject
         private string _activeLibrary;
         private GameFilter _filter;
         private List<GameData> _games = new List<GameData>();
+
         public MainScreenPreset()
         {
             InitializeComponent();
@@ -50,30 +51,6 @@ namespace SeniorDesignProject
 
             RefreshLibraries();
             LoadGames(null);
-
-            //int tempDatabase = 1;
-
-            //if (tempDatabase > 0)
-            //{
-            //    databaseContainer.Visible = true;
-
-            //    databaseInstance db1 = new databaseInstance();
-            //    db1.Dock = DockStyle.Top;
-            //    databaseContainer.Controls.Add(db1);
-            //}
-            //else
-            //{
-            //    databaseContainer.Visible = false;
-            //}
-
-            //if (tempDatabase > 0)
-            //{
-            //    GameDisplayPnl.Visible = true;
-
-            //    gamePanel gdp = new gamePanel();
-
-            //    GameDisplayPnl.Controls.Add(gdp);
-            //}
         }
 
         private void ApplyLayout()
@@ -289,6 +266,7 @@ namespace SeniorDesignProject
             box.ForeColor = Theme.TextSecondary;
         }
 
+        // Make sidebar collapse and grow
         private void ToggleSidebar()
         {
             _sidebarCollapsed = !_sidebarCollapsed;
@@ -514,6 +492,7 @@ namespace SeniorDesignProject
             foreach (GameData game in shown)
             {
                 gamePanel card = new gamePanel();
+                card.LibraryChanged += (s, e) => LoadGames(_activeLibrary);
                 card.Margin = new Padding(6);
                 card.SetGame(game);
                 _gameFlow.Controls.Add(card);
