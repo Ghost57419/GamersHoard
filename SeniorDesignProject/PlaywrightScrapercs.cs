@@ -10,8 +10,53 @@ namespace SeniorDesignProject
 {
     public class PlaywrightScraper
     {
+        // Checking to see if Chromium is installed
+        public async Task InstallChromiumAsync()
+        {
+            IPlaywright playwright = null;
+            IBrowser browser = null;
+
+            try
+            {
+                playwright = await Playwright.CreateAsync();
+
+                browser = await playwright.Chromium.LaunchAsync(
+                    new BrowserTypeLaunchOptions
+                    {
+                        Headless = true
+                    });
+                Console.WriteLine("Chromium is already installed.");
+            }
+            catch (PlaywrightException)
+            {
+                Debug.WriteLine("Installing Chromium...");
+                await Task.Run(() =>
+                {
+                    Microsoft.Playwright.Program.Main(
+                        new string[] { "install", "chromium" }
+                    );
+                });
+
+                Debug.WriteLine("Chromium installation completed.");
+            }
+            finally
+            {
+                if (browser != null)
+                {
+                    await browser.CloseAsync();
+                }
+
+                if (playwright != null)
+                {
+                    playwright.Dispose();
+                }
+            }
+
+        }
         public async Task<List<string>> GetProductsAsync(string url)
         {
+            await InstallChromiumAsync();
+
             List<string> products = new List<string>();
 
             IPlaywright playwright = await Playwright.CreateAsync();
