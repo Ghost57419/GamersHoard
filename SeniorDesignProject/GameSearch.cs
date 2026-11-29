@@ -47,7 +47,7 @@ namespace SeniorDesignProject
 
             lastImg.Click += (s, e) => StepImage(-1);
 
-            if (gameImg.Image != null) _imageIndex.Add(gameImg.Image);
+            if (gameImg.Image != null) _images.Add(gameImg.Image);
             ShowCurrentImage();
         }
 

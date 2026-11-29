@@ -3,6 +3,7 @@ using System.Data;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
+using System.Collections.Generic;
 
 namespace SeniorDesignProject
 {
@@ -14,7 +15,7 @@ namespace SeniorDesignProject
 
         // Fraction of the total screen width the sidebar will take up
         private const float SidebarFraction = 0.215f;
-        private const CollapsedSidebarWidth = 64;
+        private const int CollapsedSidebarWidth = 64;
 
         // Put text in search boxes as placeholder
         private const string NavPlaceholder = "Search:";
@@ -35,6 +36,7 @@ namespace SeniorDesignProject
 
             ApplyLayout();
             ApplyTheme();
+            WireEvents();
             ScaleUi();
 
             // Re-scales based on control size
@@ -170,6 +172,13 @@ namespace SeniorDesignProject
 
             splitContainer1.Panel2.Controls.Add(content);
 
+            _sidebar = sidebar;
+            _topBar = topBar;
+            _gameFlow = gameFlow;
+
+            serNav.Text = NavPlaceholder;
+            serRec.Text = RecPlaceholder;
+
             //// scroll when too many games
             //GameDisplayPnl.Dock = DockStyle.Fill;
             //GameDisplayPnl.Margin = new Padding(0, 8, 0, 0);
@@ -222,13 +231,16 @@ namespace SeniorDesignProject
             scale = Math.Max(0.6f, Math.Min(scale, 1.8f));
 
             // Sidebar stuff
+
+            int sidebar;
+
             if (_sidebarCollapsed)
             {
-                int sidebar = (int)(splitContainer1.Width * SidebarFraction);
+                sidebar = (int)(splitContainer1.Width * SidebarFraction);
             }
             else
             {
-                int sidebar = CollapsedSidebarWidth;
+                sidebar = CollapsedSidebarWidth;
             }
             int max = splitContainer1.Width - splitContainer1.Panel2MinSize;
             splitContainer1.SplitterDistance = Math.Max(splitContainer1.Panel1MinSize, Math.Min(sidebar, max));
@@ -276,14 +288,7 @@ namespace SeniorDesignProject
 
         private static string SearchText(TextBox box, string placeholder)
         {
-            if (box.Text == placeholder == null)
-            {
-                return box.Text.Trim();
-            }
-            else
-            {
-                return placeholder;
-            }
+            return box.Text == placeholder ? "" : box.Text.Trim();
         }
 
         private static void ResetSearchBox(TextBox box, string placeholder)
@@ -374,7 +379,7 @@ namespace SeniorDesignProject
             _activeLibrary = name;
             RefreshLibraries();
             LoadGames(name);
-            DatabaseTool db = new DatabaseTool("games");
+            //DatabaseTool db = new DatabaseTool("games");
 
 
             // This is all for pure testing
@@ -454,7 +459,7 @@ namespace SeniorDesignProject
             string search = SearchText(serNav, NavPlaceholder);
 
             List<string> names = UiData.Libraries
-                .Select(1 => 1.Name)
+                .Select(l => l.Name)
                 .Where(n => n.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0)
                 .ToList();
 
@@ -499,7 +504,7 @@ namespace SeniorDesignProject
         {
             string search = SearchText(serRec, RecPlaceholder);
             
-            ListBindingConverter<GameData> shown = _games
+            List<GameData> shown = _games
                 .Where(g => search.Length == 0 ||
                 (g.Name != null && g.Name.IndexOf(search,
                 StringComparison.OrdinalIgnoreCase) >= 0))
@@ -546,7 +551,7 @@ namespace SeniorDesignProject
             ResetSearchBox(serRec, RecPlaceholder);
             btnHome.Focus();
 
-            UpdateAdvanceButton();
+            UpdateAdvancedButton();
             RefreshLibraries();
             LoadGames(null);
         }

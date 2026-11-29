@@ -1,22 +1,21 @@
 ﻿using System;
-using System.CodeDom.Compiler;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Drawing;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using Org.BouncyCastle.Bcpg.OpenPgp;
 
 namespace SeniorDesignProject
 {
     // Data used for game card (in search)
-    internal class UiData
+    internal class GameData
     {
         public string Name { get; set; }
         public string Store { get; set; }
-        public string Price { get; set; }
+        public decimal Price { get; set; }
         public string Description { get; set; }
         public string CoverPath { get; set; }
 
@@ -40,343 +39,352 @@ namespace SeniorDesignProject
             Name = name;
             Games = new List<GameData>();
         }
+    }
+    // Keep user library in memory while program runs
+    internal static class UiData
+    {
+        public static readonly List<LibraryData> Libraries = new List<LibraryData>();
 
-        // Keep user library in memory while program runs
-        internal static class UiData
+        static UiData()
         {
-            public static readonly List<LibraryData> Libraries = new List<LibraryData>();
+            LibraryData favorites = new LibraryData("Favorites");
+            LibraryData wishlist = new LibraryData("Wishlist");
 
-            static UiData()
+            // Premade favorite games and stuff for testing
+
+            favorites.Games.Add(new GameData
             {
-                LibraryData favorites = new LibraryData("Favorites");
-                LibraryData wishlist = new LibraryData("Wishlist");
+                Name = "Deus Ex (2000)",
+                Store = "Steam",
+                Price = 4.99m,
+                Description = "Really good game"
+            });
 
-                // Premade favorite games and stuff for testing
-
-                favorites.Games.Add(new GameData
-                {
-                    Name = "Deus Ex (2000)",
-                    Store = "Steam",
-                    Price = 4.99m,
-                    Description = "Really good game"
-                });
-
-                favorites.Games.Add(new GameData
-                {
-                    Name = "GTA VI",
-                    Store = "GameStop",
-                    Price = 79.99m,
-                    Description = "A big big game with a mature rating"
-                });
-
-                wishlist.Games.Add(new GameData
-                {
-                    Name = "Yo mama",
-                    Store = "Fanatical",
-                    Price = 0.69m,
-                    Description = "A good price"
-                });
-
-                Libraries.Add(favorites);
-                Libraries.Add(wishlist);
-            }
-
-            public static LibraryData Find(String name)
+            favorites.Games.Add(new GameData
             {
-                return Libraries.FirstOrDefault(1 => string.Equals(1.Name, name,
-                    StringComparison.OrdinalIgnoreCase));
-            }
+                Name = "GTA VI",
+                Store = "GameStop",
+                Price = 79.99m,
+                Description = "A big big game with a mature rating"
+            });
 
-            public static LibraryData AddLibrary(string name)
+            wishlist.Games.Add(new GameData
             {
-                LibraryData lib = new LibraryData(name);
-                Libraries.Add(lib);
-                return lib;
-            }
+                Name = "Yo mama",
+                Store = "Fanatical",
+                Price = 0.69m,
+                Description = "A good price"
+            });
 
-            public static List<GameData> AllGames()
-            {
-                return Libraries.SelectMany(1 => 1.Games).ToList();
-            }
+            Libraries.Add(favorites);
+            Libraries.Add(wishlist);
         }
 
-        // Changes the screen from host form 
-        internal static class Navigation
+        public static LibraryData Find(String name)
         {
-            public static void Show(Control current, Control next)
+            return Libraries.FirstOrDefault(l => string.Equals(l.Name, name,
+                StringComparison.OrdinalIgnoreCase));
+        }
+
+        public static LibraryData AddLibrary(string name)
+        {
+            LibraryData lib = new LibraryData(name);
+            Libraries.Add(lib);
+            return lib;
+        }
+
+        public static List<GameData> AllGames()
+        {
+            return Libraries.SelectMany(l => l.Games).ToList();
+        }
+    }
+
+    // Changes the screen from host form 
+    internal static class Navigation
+    {
+        public static void Show(Control current, Control next)
+        {
+            Form host = current.FindForm();
+            if (host == null)
             {
-                Form host = current.FindForm();
-                if (host == null)
+                return;
+            }
+
+            List<Control> old = host.Controls.Cast<Control>().ToList();
+
+            next.Dock = DockStyle.Fill;
+            host.Controls.Clear();
+            host.Controls.Add(next);
+
+            // Get rid of old screen after stuff
+            host.BeginInvoke(new Action(() =>
+            {
+                foreach (Control c in old)
                 {
-                    return;
+                    c.Dispose();
                 }
-
-                List<Control> old = host.Controls.Cast<Control>().ToList();
-
-                next.Dock = DockStyle.Fill;
-                host.Controls.Clear();
-                host.Controls.Add(next);
-
-                // Get rid of old screen after stuff
-                host.BeginInvoke(new Action(() =>
-                {
-                    foreach (Control c in old)
-                    {
-                        c.Dispose();
-                    }
-                }));
-            }
+            }));
         }
+    }
 
-        // Loads an image file
+    // Loads an image file
 
-        internal static class ImageLoader
+    internal static class ImageLoader
+    {
+        public static Image TryLoad(string path)
         {
-            public static ImageIndexConverter TryLoad(string path)
+            if (string.IsNullOrWhiteSpace(path))
             {
-                if (string.IsNullOrWhiteSpace(path))
+                return null;
+            }
+
+            try
+            {
+                if (!File.Exists(path))
                 {
                     return null;
                 }
 
-                try
+                using (FileStream fs = File.OpenRead(path))
+                using (Image img = Image.FromStream(fs))
                 {
-                    if (File.Exists(path) == null)
-                    {
-                        return null;
-                    }
-
-                    using (FileStream fs = File.OpenRead(path))
-                    using (Image img = Image.FromStream(fs))
-                    {
-                        return new Bitmap(img);
-                    }
-                }
-                catch
-                {
-                    return null;
+                    return new Bitmap(img);
                 }
             }
+            catch
+            {
+                return null;
+            }
+        }
+    }
+
+    // Used with user search feature
+    internal class GameFilter
+    {
+        public string Store { get; set; }
+        public decimal? MinPrice { get; set; }
+        public decimal? MaxPrice { get; set; }
+
+        public bool Matches(GameData g)
+        {
+            if (!string.IsNullOrEmpty(Store) &&
+                (g.Store == null ||
+                g.Store.IndexOf(Store, StringComparison.OrdinalIgnoreCase) < 0))
+                return false;
+
+            if (MinPrice.HasValue && g.Price < MinPrice.Value) return false;
+            if (MaxPrice.HasValue && g.Price > MaxPrice.Value) return false;
+
+            return true;
+        }
+    }
+
+    // How advanced search controls will display
+    internal class AdvancedSearchForm : Form
+    {
+        private readonly TextBox _store = new TextBox();
+        private readonly TextBox _min = new TextBox();
+        private readonly TextBox _max = new TextBox();
+
+        // If fields left blank 
+        public GameFilter Filter { get; private set; }
+
+        public AdvancedSearchForm(GameFilter current)
+        {
+            Text = "Advanced Search";
+            FormBorderStyle = FormBorderStyle.FixedDialog;
+            StartPosition = FormStartPosition.CenterParent;
+            MaximizeBox = false;
+            MinimizeBox = false;
+            ShowInTaskbar = false;
+            ClientSize = new Size(340, 190);
+            BackColor = Theme.BgApp;
+            ForeColor = Theme.TextPrimary;
+
+            AddRow("Store", _store, 16);
+            AddRow("Min price ($)", _min, 56);
+            AddRow("Max price ($)", _max, 96);
+
+            if (current != null)
+            {
+                _store.Text = current.Store ?? "";
+                _min.Text = current.MinPrice.HasValue ?
+                    current.MinPrice.Value.ToString("0.00") : "";
+                _max.Text = current.MaxPrice.HasValue ?
+                    current.MaxPrice.Value.ToString("0.00") : "";
+            }
+
+            // Used to apply search values
+            Button apply = new Button
+            {
+                Text = "Apply",
+                Left = 148,
+                Top = 144,
+                Width = 84,
+                Height = 30
+            };
+
+            Button cancel = new Button
+            {
+                Text = "Cancel",
+                Left = 240,
+                Top = 144,
+                Width = 84,
+                Height = 30,
+                DialogResult = DialogResult.Cancel
+            };
+
+            Theme.StyleButton(apply, true);
+            Theme.StyleButton(cancel, false);
+            apply.Click += Apply_Click;
+
+            AcceptButton = apply;
+            CancelButton = cancel;
+            Controls.Add(apply);
+            Controls.Add(cancel);
         }
 
-        // Used with user search feature
-        internal class GameFilter
+        private void AddRow(string label, TextBox box, int top)
         {
-            public string Store { get; set; }
-            public decimal? MinPrice { get; set; }
-            public decimal? MaxPrice { get; set; }
-
-            public bool Matches(GameData g)
+            Controls.Add(new Label
             {
-                if (!string.IsNullOrEmpty(Store) &&
-                    (g.Store == null ||
-                    g.Store.IndexOf(Store, StringComparison.OrdinalIgnoreCase) < 0))
-                    return false;
+                Text = label,
+                Left = 16,
+                Top = top + 4,
+                AutoSize = true
+            });
 
-                if (MinPrice.HasValue && g.Price < MinPrice.Value) return false;
-                if (MaxPrice.HasValue && g.Price < MaxPrice.Value) return false;
+            box.Left = 130;
+            box.Top = top;
+            box.Width = 194;
+            Theme.StyleTextBox(box);
+            box.ForeColor = Theme.TextPrimary;
+            Controls.Add(box);
+        }
 
+        private void Apply_Click(object sender, EventArgs e)
+        {
+            decimal? min, max;
+            if (!TryParsePrice(_min, out min))
+            {
+                return;
+            }
+
+            if (!TryParsePrice(_max, out max))
+            {
+                return;
+            }
+
+            if (min.HasValue && max.HasValue && min.Value > max.Value)
+            {
+                MessageBox.Show(this, "Min price can't be higher than max price.", Text,
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+
+                return;
+            }
+
+            string store = _store.Text.Trim();
+
+            if (store.Length == 0 && !min.HasValue && !max.HasValue)
+            {
+                Filter = null;
+            }
+            else
+            {
+                Filter = new GameFilter { Store = store, MinPrice = min, MaxPrice = max };
+            }
+
+            DialogResult = DialogResult.OK;
+        }
+
+        private bool TryParsePrice(TextBox box, out decimal? value)
+        {
+            value = null;
+            string text = box.Text.Trim().TrimStart('$');
+                
+            if (text.Length == 0)
+            {
                 return true;
             }
-        }
 
-        // How advanced search controls will display
-        internal class AdvancedSearchForm : Form
-        {
-            private readonly TextBox _store = new TextBox();
-            private readonly TextBox _min = new TextBox();
-            private readonly TextBox _max = new TextBox();
-
-            // If fields left blank 
-            public GameFilter Filter { get; private set; }
-
-            public AdvancedSearchForm(GameFilter current)
+            decimal d;
+            if (decimal.TryParse(text, NumberStyles.Number,
+                CultureInfo.CurrentCulture, out d) && d >= 0)
             {
-                Text = "Advanced Search";
-                FormBorderStyle = FormBorderStyle.FixedDialog;
-                StartPosition = FormStartPosition.CenterParent;
-                MaximizeBox = false;
-                MinimizeBox = false;
-                ShowInTaskbar = false;
-                ClientSize = new Size(340, 190);
-                BackColor = Theme.BgApp;
-                ForeColor = Theme.TextPrimary;
-
-                AddRow("Store", _store, 16);
-                AddRow("Min price ($)", _min, 56);
-                AddRow("Max price ($)", _max, 96);
-
-                if (current != null)
-                {
-                    _store.Text = current.Store ?? "";
-                    _min.Text = current.MinPrice.HasValue ?
-                        current.MinPrice.Value.ToString("0.00") : "";
-                    _max.Text = current.MaxPrice.HasValue ?
-                        current.MaxPrice.Value.ToString("0.00") : "";
-                }
-
-                // Used to apply search values
-                Button apply = new Button
-                {
-                    Text = "Apply",
-                    Left = 148,
-                    Top = 144,
-                    Width = 84,
-                    Height = 30
-                };
-
-                Theme.StyleButton(apply, true);
-                Theme.StyleButton(cancel, false);
-                apply.Click += Apply_Click;
-
-                AcceptButton = apply;
-                CancelButton = cancel;
-                Controls.Add(apply);
-                Controls.Add(cancel);
+                value = d;
+                return true;
             }
 
-            private void AddRow(string label, TextBox box, int top)
+            MessageBox.Show(this, "Enter a valid price, for example 19.99.", Text,
+                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+
+            box.Focus();
+            return false;
+        }
+    }
+
+    internal static class Dialogs
+    {
+        // Small themed "type a value" box. Return null if cancelled.
+        public static string Prompt(IWin32Window owner, string title, string label)
+        {
+            using (Form form = new Form())
             {
-                Controls.Add(new Label
+                form.Text = title;
+                form.FormBorderStyle = FormBorderStyle.FixedDialog;
+                form.StartPosition = FormStartPosition.CenterParent;
+                form.MaximizeBox = false;
+                form.MinimizeBox = false;
+                form.ShowInTaskbar = false;
+                form.ClientSize = new Size(360, 130);
+                form.BackColor = Theme.BgApp;
+                form.ForeColor = Theme.TextPrimary;
+
+                Label lbl = new Label
                 {
                     Text = label,
                     Left = 16,
-                    Top = top + 4,
+                    Top = 16,
                     AutoSize = true
-                });
+                };
 
-                box.Left = 130;
-                box.Top = top;
-                box.Width = 194;
+                TextBox box = new TextBox
+                {
+                    Left = 16,
+                    Top = 44,
+                    Width = 328
+                };
                 Theme.StyleTextBox(box);
                 box.ForeColor = Theme.TextPrimary;
-                Controls.Add(box);
-            }
 
-            private void Apply_Click(object sender, EventArgs e)
-            {
-                decimal? min, max;
-                if (!TryParsePrice(_min, out min))
+                Button ok = new Button
                 {
-                    return;
-                }
+                    Text = "OK",
+                    Left = 172,
+                    Top = 84,
+                    Width = 80,
+                    Height = 30,
+                    DialogResult = DialogResult.OK
+                };
 
-                if (!TryParsePrice(_max, out max))
+                Button cancel = new Button
                 {
-                    return;
-                }
+                    Text = "Cancel",
+                    Left = 264,
+                    Top = 84,
+                    Width = 80,
+                    Height = 30,
+                    DialogResult = DialogResult.Cancel
+                };
 
-                if (min.HasValue && max.HasValue && min.Value > max.Value)
-                {
-                    MessageBox.Show(this, "Min price can't be higher than max price.", Text,
-                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                Theme.StyleButton(ok, true);
+                Theme.StyleButton(cancel, false);
 
-                    return;
-                }
+                form.AcceptButton = ok;
+                form.CancelButton = cancel;
+                form.Controls.AddRange(new Control[] { lbl, box, ok, cancel});
 
-                string store = _store.Text.Trim();
-
-                if (store.Length == 0 && !min.HasValue && !max.HasValue)
-                {
-                    Filter = null;
-                }
-                else
-                {
-                    Filter = new GameFilter { Store = store, MinPrice = min, MaxPrice = max };
-                }
-
-                DialogResult = DialogResult.OK;
-            }
-
-            private bool TryParsePrice(TextBox box, out decimal? value)
-            {
-                value = null;
-                string text = box.Text.Trim().TrimStart('$');
-                
-                if (text.Length == 0)
-                {
-                    return true;
-                }
-
-                decimal d;
-                if (decimal.TryParse(text, NumberStyles.Number,
-                    CultureInfo.CurrentCulture, out d) && d >= 0)
-                {
-                    value = d;
-                    return true;
-                }
-
-                MessageBox.Show(this, "Enter a valid price, for example 19.99." Text,
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
-
-                box.Focus();
-                return false;
-            }
-        }
-
-        internal static class Dialogs
-        {
-            // Small themed "type a value" box. Return null if cancelled.
-            public static string Prompt(IWin32Window owner, string title, string lablel)
-            {
-                using (Form form = new Form())
-                {
-                    form.Text = title;
-                    form.FormBorderStyle = FormBorderStyle.FixedDialog;
-                    form.StartPosition = FormStartPosition.CenterParent;
-                    form.MaximizeBox = false;
-                    form.MinimizeBox = false;
-                    form.ShowInTaskbar = false;
-                    form.ClientSize = new Size(360, 130);
-                    form.BackColor = Theme.BgApp;
-                    form.ForeColor = Theme.TextPrimary;
-
-                    Label lbl = new Label
-                    {
-                        Text = label,
-                        Left = 16,
-                        Top = 16,
-                        AutoSize = true
-                    };
-
-                    TextBox box = new TextBox
-                    {
-                        Left = 16,
-                        Top = 44,
-                        Width = 328
-                    };
-                    Theme.StyleTextBox(box);
-                    box.ForeColor = Theme.TextPrimary;
-
-                    Button ok = new Button
-                    {
-                        Text = "OK",
-                        Left = 172,
-                        Top = 84,
-                        Width = 80,
-                        Height = 30,
-                        DialogResult = DialogResult.OK
-                    };
-
-                    Button cancel = new Button
-                    {
-                        Text = "Cancel",
-                        Left = 264,
-                        Top = 84,
-                        Width = 80,
-                        Height = 30,
-                        DialogResult = DialogResult.Cancel
-                    };
-
-                    Theme.StyleButton(ok, true);
-                    Theme.StyleButton(cancel, false);
-
-                    form.AcceptButton = ok;
-                    form.CancelButton = cancel;
-                    form.Controls.AddRange(new Control[]) { lbl, box, ok, cancel});
-
-                    return form.ShowDialog(owner) == DialogResult.OK ? box.Text : null;
-                }
+                return form.ShowDialog(owner) == DialogResult.OK ? box.Text : null;
             }
         }
     }

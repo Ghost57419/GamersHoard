@@ -20,3 +20,16 @@ dota2 570
 portal2 620
 alienswarm 630
 counterstrike2 730
+ragdollkungfu 1002
+redorchestra:ostfront4145 1200
+killingfloor 1250
+sinepisodes:emergence 1300
+singold(1998) 1313
+darwinia 1500
+uplink 1510
+defcon 1520
+multiwinia 1530
+dangerouswaters 1600
+spaceempiresivdeluxe 1610
+jaggedalliance2gold 1620
+disciplesii:riseoftheelves 1630
