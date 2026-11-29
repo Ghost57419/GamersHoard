@@ -49,7 +49,7 @@ namespace SeniorDesignProject
             try
             {
                 dbConnection.Open();
-                createTable();
+                createTable(DatabaseName);
                 Console.WriteLine("Created a database");
 
             }
@@ -82,11 +82,11 @@ namespace SeniorDesignProject
             }
         }
 
-        private void createTable()
+        private void createTable(string databaseName)
         {
             // NEED TO FIX LATER, GAMES should be the name of the database
-            string sql = @"
-            CREATE TABLE IF NOT EXISTS games (
+            string sql = $@"
+            CREATE TABLE IF NOT EXISTS {databaseName} (
                 GameID INTEGER PRIMARY KEY AUTOINCREMENT,
                 Name TEXT NOT NULL UNIQUE,
                 LowestPrice REAL,
@@ -125,8 +125,8 @@ namespace SeniorDesignProject
 
         public void addEntry(GameInstance game)
         {
-            string sql = @"
-                INSERT INTO games
+            string sql = $@"
+                INSERT INTO {tableName}
                 (Name, LowestPrice, Description, Image, BestStore, AveragePrice, CurrentPrice, Screenshot, GameArt)
                 VALUES
                 (@name, @lowestPrice, @description, @image, @bestStore, @averagePrice, @currentPrice, @screenshot, @gameart);";
@@ -210,7 +210,7 @@ namespace SeniorDesignProject
         {
             List<GameInstance> games = new List<GameInstance>();
 
-            string sql = "SELECT * FROM games;";
+            string sql = $"SELECT * FROM {tableName};";
 
             using (SqliteCommand cmd = new SqliteCommand(sql, dbConnection))
             using (SqliteDataReader reader = cmd.ExecuteReader())
