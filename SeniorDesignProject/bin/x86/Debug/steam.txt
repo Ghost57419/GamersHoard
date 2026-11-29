@@ -33,3 +33,6 @@ dangerouswaters 1600
 spaceempiresivdeluxe 1610
 jaggedalliance2gold 1620
 disciplesii:riseoftheelves 1630
+disciplesii:gallean'sreturn 1640
+ironwarriors:t72tankcommand 1670
+spaceempiresv 1690

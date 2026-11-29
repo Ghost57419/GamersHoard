@@ -8,6 +8,8 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
+// Gathers all relevant game information needed for the UI
+
 namespace SeniorDesignProject
 {
     // Data used for game card (in search)
@@ -95,7 +97,7 @@ namespace SeniorDesignProject
 
         public static List<GameData> AllGames()
         {
-            return Libraries.SelectMany(l => l.Games).ToList();
+            return Libraries.SelectMany(l => l.Games).Distinct().ToList();
         }
     }
 

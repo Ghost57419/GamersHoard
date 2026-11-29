@@ -232,16 +232,8 @@ namespace SeniorDesignProject
 
             // Sidebar stuff
 
-            int sidebar;
+            int sidebar = _sidebarCollapsed ? CollapsedSidebarWidth : (int)(splitContainer1.Width * SidebarFraction);
 
-            if (_sidebarCollapsed)
-            {
-                sidebar = (int)(splitContainer1.Width * SidebarFraction);
-            }
-            else
-            {
-                sidebar = CollapsedSidebarWidth;
-            }
             int max = splitContainer1.Width - splitContainer1.Panel2MinSize;
             splitContainer1.SplitterDistance = Math.Max(splitContainer1.Panel1MinSize, Math.Min(sidebar, max));
 
