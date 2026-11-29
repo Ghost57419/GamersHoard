@@ -16,7 +16,7 @@ namespace SeniorDesignProject
         private SqliteConnection dbConnection;
         private string errorLog = "error.log";
         private string tableName;
-        private bool delete = true;
+        private bool delete = false;
 
         // The default which will assume that the database already exists, if not report the error in a log
         public DatabaseTool() 
@@ -43,28 +43,35 @@ namespace SeniorDesignProject
         // An overloaded constructor meant to be called at the creation of a database
         public DatabaseTool(string DatabaseName)
         {
-            dbConnection = new SqliteConnection(
-            $"Data Source={DatabaseName}.db");
             tableName = DatabaseName;
+
+            dbConnection = new SqliteConnection(
+                $"Data Source={DatabaseName}.db"
+            );
+
             try
             {
                 dbConnection.Open();
-                createTable();
-                Console.WriteLine("Created a database");
+                createTable(DatabaseName);
 
+                Console.WriteLine("Created database: " + DatabaseName);
             }
             catch (Exception error)
             {
-                logInfo(DateTime.Now.ToString() + error.ToString());    // Logs info to an error log
-                Console.WriteLine("Error creating a database");
+                logInfo(DateTime.Now.ToString() + error.ToString());
+
+                dbConnection?.Dispose();
+
+                throw;
             }
 
-            
-            
+
+
         }
 
         ~DatabaseTool()
         {
+            //dbConnection?.Dispose();
             if (delete == false)
             {
                 try
@@ -82,11 +89,11 @@ namespace SeniorDesignProject
             }
         }
 
-        private void createTable()
+        private void createTable(string databaseName)
         {
             // NEED TO FIX LATER, GAMES should be the name of the database
-            string sql = @"
-            CREATE TABLE IF NOT EXISTS games (
+            string sql = $@"
+            CREATE TABLE IF NOT EXISTS {databaseName} (
                 GameID INTEGER PRIMARY KEY AUTOINCREMENT,
                 Name TEXT NOT NULL UNIQUE,
                 LowestPrice REAL,
@@ -125,23 +132,33 @@ namespace SeniorDesignProject
 
         public void addEntry(GameInstance game)
         {
-            string sql = @"
-                INSERT INTO games
-                (Name, LowestPrice, Description, Image, BestStore, AveragePrice, CurrentPrice, Screenshot, GameArt)
-                VALUES
-                (@name, @lowestPrice, @description, @image, @bestStore, @averagePrice, @currentPrice, @screenshot, @gameart);";
+            if (dbConnection == null ||
+            dbConnection.State != System.Data.ConnectionState.Open)
+            {
+                throw new InvalidOperationException(
+                    "Database connection is not open."
+                );
+            }
+
+            string sql = $@"
+            INSERT OR IGNORE INTO {tableName}
+            (Name, LowestPrice, Description, Image, BestStore,
+             AveragePrice, CurrentPrice, Screenshot, GameArt)
+            VALUES
+            (@name, @lowestPrice, @description, @image, @bestStore,
+             @averagePrice, @currentPrice, @screenshot, @gameart);";
 
             using (SqliteCommand cmd = new SqliteCommand(sql, dbConnection))
             {
                 cmd.Parameters.AddWithValue("@name", game.Name);
                 cmd.Parameters.AddWithValue("@lowestPrice", game.LowestPrice);
-                cmd.Parameters.AddWithValue("@description", game.Description);
-                cmd.Parameters.AddWithValue("@image", game.Image);
-                cmd.Parameters.AddWithValue("@bestStore", game.BestStore);
+                cmd.Parameters.AddWithValue("@description", (object)game.Description ?? DBNull.Value);
+                cmd.Parameters.AddWithValue("@image", (object)game.Image ?? DBNull.Value);
+                cmd.Parameters.AddWithValue("@bestStore", (object)game.BestStore ?? DBNull.Value);
                 cmd.Parameters.AddWithValue("@averagePrice", game.AveragePrice);
                 cmd.Parameters.AddWithValue("@currentPrice", game.CurrentPrice);
-                cmd.Parameters.AddWithValue("@screenshot", game.Screenshot);
-                cmd.Parameters.AddWithValue("@gameart", game.GameArt);
+                cmd.Parameters.AddWithValue("@screenshot", (object)game.Screenshot ?? DBNull.Value);
+                cmd.Parameters.AddWithValue("@gameart", (object)game.GameArt ?? DBNull.Value);
 
                 cmd.ExecuteNonQuery();
             }
@@ -210,7 +227,7 @@ namespace SeniorDesignProject
         {
             List<GameInstance> games = new List<GameInstance>();
 
-            string sql = "SELECT * FROM games;";
+            string sql = $"SELECT * FROM {tableName};";
 
             using (SqliteCommand cmd = new SqliteCommand(sql, dbConnection))
             using (SqliteDataReader reader = cmd.ExecuteReader())

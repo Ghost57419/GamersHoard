@@ -31,6 +31,7 @@ namespace SeniorDesignProject
         private GameFilter _filter;
         private List<GameData> _games = new List<GameData>();
 
+        private monitor monitorObject = new monitor();
         public MainScreenPreset()
         {
             InitializeComponent();
@@ -347,6 +348,9 @@ namespace SeniorDesignProject
             ResetSearchBox(serNav, NavPlaceholder);
 
             _activeLibrary = name;
+            DatabaseTool db = new DatabaseTool(name);
+            monitorObject.addDatabase(db, name);
+
             RefreshLibraries();
             LoadGames(name);
             //DatabaseTool db = new DatabaseTool("games");
