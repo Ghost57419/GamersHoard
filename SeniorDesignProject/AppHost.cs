@@ -34,6 +34,15 @@ namespace SeniorDesignProject
 
         private async void AppHost_Load(object sender, EventArgs e)
         {
+            // Playwright Stuff
+            PlaywrightScraper scraper = new PlaywrightScraper();
+
+            List<GameStopData> products = await scraper.GetProductsAsync(
+                "https://www.gamestop.com/video-games"
+                );
+
+            Console.WriteLine("Total products retrieved: " + products.Count);
+
             string rawgAPIkey = "";
 
             RawgService rawgService = new RawgService(rawgAPIkey);
