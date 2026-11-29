@@ -1,5 +1,7 @@
 ﻿using System;
+using System.CodeDom.Compiler;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -178,6 +180,204 @@ namespace SeniorDesignProject
             }
         }
 
+        // How advanced search controls will display
+        internal class AdvancedSearchForm : Form
+        {
+            private readonly TextBox _store = new TextBox();
+            private readonly TextBox _min = new TextBox();
+            private readonly TextBox _max = new TextBox();
 
+            // If fields left blank 
+            public GameFilter Filter { get; private set; }
+
+            public AdvancedSearchForm(GameFilter current)
+            {
+                Text = "Advanced Search";
+                FormBorderStyle = FormBorderStyle.FixedDialog;
+                StartPosition = FormStartPosition.CenterParent;
+                MaximizeBox = false;
+                MinimizeBox = false;
+                ShowInTaskbar = false;
+                ClientSize = new Size(340, 190);
+                BackColor = Theme.BgApp;
+                ForeColor = Theme.TextPrimary;
+
+                AddRow("Store", _store, 16);
+                AddRow("Min price ($)", _min, 56);
+                AddRow("Max price ($)", _max, 96);
+
+                if (current != null)
+                {
+                    _store.Text = current.Store ?? "";
+                    _min.Text = current.MinPrice.HasValue ?
+                        current.MinPrice.Value.ToString("0.00") : "";
+                    _max.Text = current.MaxPrice.HasValue ?
+                        current.MaxPrice.Value.ToString("0.00") : "";
+                }
+
+                // Used to apply search values
+                Button apply = new Button
+                {
+                    Text = "Apply",
+                    Left = 148,
+                    Top = 144,
+                    Width = 84,
+                    Height = 30
+                };
+
+                Theme.StyleButton(apply, true);
+                Theme.StyleButton(cancel, false);
+                apply.Click += Apply_Click;
+
+                AcceptButton = apply;
+                CancelButton = cancel;
+                Controls.Add(apply);
+                Controls.Add(cancel);
+            }
+
+            private void AddRow(string label, TextBox box, int top)
+            {
+                Controls.Add(new Label
+                {
+                    Text = label,
+                    Left = 16,
+                    Top = top + 4,
+                    AutoSize = true
+                });
+
+                box.Left = 130;
+                box.Top = top;
+                box.Width = 194;
+                Theme.StyleTextBox(box);
+                box.ForeColor = Theme.TextPrimary;
+                Controls.Add(box);
+            }
+
+            private void Apply_Click(object sender, EventArgs e)
+            {
+                decimal? min, max;
+                if (!TryParsePrice(_min, out min))
+                {
+                    return;
+                }
+
+                if (!TryParsePrice(_max, out max))
+                {
+                    return;
+                }
+
+                if (min.HasValue && max.HasValue && min.Value > max.Value)
+                {
+                    MessageBox.Show(this, "Min price can't be higher than max price.", Text,
+                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
+
+                    return;
+                }
+
+                string store = _store.Text.Trim();
+
+                if (store.Length == 0 && !min.HasValue && !max.HasValue)
+                {
+                    Filter = null;
+                }
+                else
+                {
+                    Filter = new GameFilter { Store = store, MinPrice = min, MaxPrice = max };
+                }
+
+                DialogResult = DialogResult.OK;
+            }
+
+            private bool TryParsePrice(TextBox box, out decimal? value)
+            {
+                value = null;
+                string text = box.Text.Trim().TrimStart('$');
+                
+                if (text.Length == 0)
+                {
+                    return true;
+                }
+
+                decimal d;
+                if (decimal.TryParse(text, NumberStyles.Number,
+                    CultureInfo.CurrentCulture, out d) && d >= 0)
+                {
+                    value = d;
+                    return true;
+                }
+
+                MessageBox.Show(this, "Enter a valid price, for example 19.99." Text,
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+
+                box.Focus();
+                return false;
+            }
+        }
+
+        internal static class Dialogs
+        {
+            // Small themed "type a value" box. Return null if cancelled.
+            public static string Prompt(IWin32Window owner, string title, string lablel)
+            {
+                using (Form form = new Form())
+                {
+                    form.Text = title;
+                    form.FormBorderStyle = FormBorderStyle.FixedDialog;
+                    form.StartPosition = FormStartPosition.CenterParent;
+                    form.MaximizeBox = false;
+                    form.MinimizeBox = false;
+                    form.ShowInTaskbar = false;
+                    form.ClientSize = new Size(360, 130);
+                    form.BackColor = Theme.BgApp;
+                    form.ForeColor = Theme.TextPrimary;
+
+                    Label lbl = new Label
+                    {
+                        Text = label,
+                        Left = 16,
+                        Top = 16,
+                        AutoSize = true
+                    };
+
+                    TextBox box = new TextBox
+                    {
+                        Left = 16,
+                        Top = 44,
+                        Width = 328
+                    };
+                    Theme.StyleTextBox(box);
+                    box.ForeColor = Theme.TextPrimary;
+
+                    Button ok = new Button
+                    {
+                        Text = "OK",
+                        Left = 172,
+                        Top = 84,
+                        Width = 80,
+                        Height = 30,
+                        DialogResult = DialogResult.OK
+                    };
+
+                    Button cancel = new Button
+                    {
+                        Text = "Cancel",
+                        Left = 264,
+                        Top = 84,
+                        Width = 80,
+                        Height = 30,
+                        DialogResult = DialogResult.Cancel
+                    };
+
+                    Theme.StyleButton(ok, true);
+                    Theme.StyleButton(cancel, false);
+
+                    form.AcceptButton = ok;
+                    form.CancelButton = cancel;
+                    form.Controls.AddRange(new Control[]) { lbl, box, ok, cancel});
+
+                    return form.ShowDialog(owner) == DialogResult.OK ? box.Text : null;
+                }
+            }
+        }
     }
 }
