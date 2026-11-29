@@ -18,6 +18,9 @@ namespace SeniorDesignProject
 
         // Caching fonts for quicker disposal when rescaling
         private Font _titleFont, _bodyFont, _buttonFont, _arrowFont;
+        private readonly List<Image> _images = new List<Image>();
+        private int _imageIndex;
+        
 
         public GameSearch()
         {
@@ -41,6 +44,72 @@ namespace SeniorDesignProject
 
             // This is a problem this gets disabled somewhere and I've strong armed it.
             splitContainer1.Enabled = true;
+
+            lastImg.Click += (s, e) => StepImage(-1);
+
+            if (gameImg.Image != null) _images.Add(gameImg.Image);
+            ShowCurrentImage();
+        }
+
+        internal void LoadGame(GameData game)
+        {
+            // Get name and description
+            gameName.Text = game.Name;
+
+            if (game.Description != null)
+            {
+                Descr.Text = game.Description;
+            }
+            else
+            {
+                Descr.Text = "";
+            }
+
+            Image art = ImageLoader.TryLoad(game.CoverPath);
+
+            if (art != null)
+            {
+                gameArt.Image = art;
+            }
+
+            _images.Clear();
+            foreach (string path in game.ScreenshotPaths)
+            {
+                Image shot = ImageLoader.TryLoad(path);
+                if (shot != null)
+                {
+                    _images.Add(shot);
+                }
+            }
+            if (_images.Count == 0 && gameImg.Image != null)
+            {
+                _images.Add(gameImg.Image);
+            }
+
+            _imageIndex = 0;
+            ShowCurrentImage();
+        }
+
+
+        private void StepImage(int delta)
+        {
+            if (_images.Count < 2)
+            {
+                return;
+            }
+
+            _imageIndex = (_imageIndex + delta + _images.Count) % _images.Count;
+            ShowCurrentImage();
+        }
+
+        private void ShowCurrentImage()
+        {
+            if (_images.Count > 0)
+            {
+                gameImg.Image = _images[_imageIndex];
+            }
+
+            lastImg.Enabled = nextImg.Enabled = _images.Count > 1;
         }
 
 
@@ -212,20 +281,25 @@ namespace SeniorDesignProject
         // Events
         private void button1_Click(object sender, EventArgs e)
         {
-            Form host = this.FindForm();
-            if (host == null) return;
+            Navigation.Show(this, new MainScreenPreset());
 
-            MainScreenPreset mainMenu = new MainScreenPreset();
-            mainMenu.Dock = DockStyle.Fill;
+            //Form host = this.FindForm();
+            //if (host == null) return;
 
-            host.Controls.Clear();
-            host.Controls.Add(mainMenu);
+            //MainScreenPreset mainMenu = new MainScreenPreset();
+            //mainMenu.Dock = DockStyle.Fill;
+
+            //host.Controls.Clear();
+            //host.Controls.Add(mainMenu);
         }
 
         private void label1_Click(object sender, EventArgs e) { }
         private void label2_Click(object sender, EventArgs e) { }
         private void label3_Click(object sender, EventArgs e) { }
-        private void button2_Click(object sender, EventArgs e) { }
+        private void button2_Click(object sender, EventArgs e) 
+        {
+            StepImage(1);
+        }
         private void splitContainer1_Panel2_Paint(object sender, PaintEventArgs e) { }
     }
 }

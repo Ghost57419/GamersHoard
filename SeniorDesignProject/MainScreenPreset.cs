@@ -1,7 +1,9 @@
 ﻿using System;
 using System.Data;
 using System.Drawing;
+using System.Linq;
 using System.Windows.Forms;
+using System.Collections.Generic;
 
 namespace SeniorDesignProject
 {
@@ -13,15 +15,29 @@ namespace SeniorDesignProject
 
         // Fraction of the total screen width the sidebar will take up
         private const float SidebarFraction = 0.215f;
+        private const int CollapsedSidebarWidth = 64;
+
+        // Put text in search boxes as placeholder
+        private const string NavPlaceholder = "Search:";
+        private const string RecPlaceholder = "Search Recommendations:";
 
         private Font _buttonFont, _inputFont, _arrowFont;
+
+        private TableLayoutPanel _sidebar, _topBar;
+        private FlowLayoutPanel _gameFlow;
+        private bool _sidebarCollapsed;
+
+        private string _activeLibrary;
+        private GameFilter _filter;
+        private List<GameData> _games = new List<GameData>();
 
         public MainScreenPreset()
         {
             InitializeComponent();
-            // Ca
+
             ApplyLayout();
             ApplyTheme();
+            WireEvents();
             ScaleUi();
 
             // Re-scales based on control size
@@ -33,29 +49,8 @@ namespace SeniorDesignProject
                 if (_arrowFont != null) _arrowFont.Dispose();
             };
 
-            int tempDatabase = 1;
-
-            if (tempDatabase > 0)
-            {
-                databaseContainer.Visible = true;
-
-                databaseInstance db1 = new databaseInstance();
-                db1.Dock = DockStyle.Top;
-                databaseContainer.Controls.Add(db1);
-            }
-            else
-            {
-                databaseContainer.Visible = false;
-            }
-
-            if (tempDatabase > 0)
-            {
-                GameDisplayPnl.Visible = true;
-
-                gamePanel gdp = new gamePanel();
-
-                GameDisplayPnl.Controls.Add(gdp);
-            }
+            RefreshLibraries();
+            LoadGames(null);
         }
 
         private void ApplyLayout()
@@ -136,13 +131,38 @@ namespace SeniorDesignProject
             serRec.Margin = new Padding(0);
             content.Controls.Add(serRec, 0, 0);
 
-            // scroll when too many games
+            // Game cards layout with wrapping
             GameDisplayPnl.Dock = DockStyle.Fill;
             GameDisplayPnl.Margin = new Padding(0, 8, 0, 0);
-            GameDisplayPnl.AutoScroll = true;
+
+            var gameFlow = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                AutoScroll = true,
+                WrapContents = true,
+                FlowDirection = FlowDirection.LeftToRight,
+                BackColor = Color.Transparent
+            };
+
+            GameDisplayPnl.Controls.Add(gameFlow);
             content.Controls.Add(GameDisplayPnl, 0, 1);
 
             splitContainer1.Panel2.Controls.Add(content);
+
+            _sidebar = sidebar;
+            _topBar = topBar;
+            _gameFlow = gameFlow;
+
+            serNav.Text = NavPlaceholder;
+            serRec.Text = RecPlaceholder;
+
+            //// scroll when too many games
+            //GameDisplayPnl.Dock = DockStyle.Fill;
+            //GameDisplayPnl.Margin = new Padding(0, 8, 0, 0);
+            //GameDisplayPnl.AutoScroll = true;
+            //content.Controls.Add(GameDisplayPnl, 0, 1);
+
+            //splitContainer1.Panel2.Controls.Add(content);
 
             // Debugging stuff to see if changes have been applied
             //sidebar.BackColor = Color.Magenta;
@@ -188,7 +208,9 @@ namespace SeniorDesignProject
             scale = Math.Max(0.6f, Math.Min(scale, 1.8f));
 
             // Sidebar stuff
-            int sidebar = (int)(splitContainer1.Width * SidebarFraction);
+
+            int sidebar = _sidebarCollapsed ? CollapsedSidebarWidth : (int)(splitContainer1.Width * SidebarFraction);
+
             int max = splitContainer1.Width - splitContainer1.Panel2MinSize;
             splitContainer1.SplitterDistance = Math.Max(splitContainer1.Panel1MinSize, Math.Min(sidebar, max));
 
@@ -196,6 +218,92 @@ namespace SeniorDesignProject
             SetFont(ref _buttonFont, 12f * scale, FontStyle.Regular, btnHome, btnAdvSer, btnNewLib);
             SetFont(ref _inputFont, 12f * scale, FontStyle.Regular, serNav, serRec);
             SetFont(ref _arrowFont, 12f * scale, FontStyle.Bold, button1);
+        }
+
+        private void WireEvents()
+        {
+            button1.Click += (s, e) => ToggleSidebar();
+            btnAdvSer.Click += btnAdvSer_Click;
+
+            SetupPlaceholder(serNav, NavPlaceholder, RefreshLibraries);
+            SetupPlaceholder(serRec, RecPlaceholder, RenderGames);
+        }
+
+        private void SetupPlaceholder(TextBox box, string placeholder, Action onChange)
+        {
+            box.Enter += (s, e) =>
+            {
+                if (box.Text == placeholder)
+                {
+                    box.Text = "";
+                    box.ForeColor = Theme.TextPrimary;
+                }
+            };
+
+            box.Leave += (s, e) =>
+            {
+                if (box.Text.Length == 0)
+                {
+                    box.Text = placeholder;
+                    box.ForeColor = Theme.TextSecondary;
+                }
+            };
+
+            box.TextChanged += (s, e) =>
+            {
+                if (box.Text != placeholder) onChange();
+            };
+        }
+
+        private static string SearchText(TextBox box, string placeholder)
+        {
+            return box.Text == placeholder ? "" : box.Text.Trim();
+        }
+
+        private static void ResetSearchBox(TextBox box, string placeholder)
+        {
+            box.Text = placeholder;
+            box.ForeColor = Theme.TextSecondary;
+        }
+
+        // Make sidebar collapse and grow
+        private void ToggleSidebar()
+        {
+            _sidebarCollapsed = !_sidebarCollapsed;
+            bool show = !_sidebarCollapsed;
+
+            serNav.Visible = show;
+            databaseContainer.Visible = show;
+            btnHome.Visible = show;
+            btnAdvSer.Visible = show;
+            btnNewLib.Visible = show;
+
+
+            _topBar.ColumnStyles[0].Width = show ? 78f : 0f;
+            _topBar.ColumnStyles[1].Width = show ? 22f : 100f;
+            button1.Text = show ? "<" : ">";
+
+            ScaleUi();
+        }
+
+        private void btnAdvSer_Click(object sender, EventArgs e)
+        {
+            using (AdvancedSearchForm dialog = new AdvancedSearchForm(_filter))
+            {
+                if (dialog.ShowDialog(FindForm()) != DialogResult.OK)
+                {
+                    return;
+                }
+
+                _filter = dialog.Filter;
+                UpdateAdvancedButton();
+                RenderGames();
+            }
+        }
+
+        private void UpdateAdvancedButton()
+        {
+            btnAdvSer.Text = _filter == null ? "Advanced Search" : "Advanced Search \u2022";
         }
 
         private static void SetFont(ref Font cache, float size, FontStyle style, params Control[] targets)
@@ -208,35 +316,217 @@ namespace SeniorDesignProject
 
         private void button2_Click(object sender, EventArgs e) 
         {
-            DatabaseTool db = new DatabaseTool("games");
+            string name = Dialogs.Prompt(FindForm(), "New Library", "Library name:");
+
+            if (name == null)
+            {
+                return;
+            }
+
+            name = name.Trim();
+            
+            if (name.Length == 0)
+            {
+                MessageBox.Show(FindForm(), "Enter a library name.",
+                    "New Library",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (UiData.Find(name) != null)
+            {
+                MessageBox.Show(FindForm(), "A library named \"" +
+                    name + "\" already exists.",
+                    "New Library", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            UiData.AddLibrary(name);
+
+            // Make sure new entry isnt hidden
+            ResetSearchBox(serNav, NavPlaceholder);
+
+            _activeLibrary = name;
+            RefreshLibraries();
+            LoadGames(name);
+            //DatabaseTool db = new DatabaseTool("games");
 
 
             // This is all for pure testing
 
             // Some button will take the name, likely from the monitor, 
-
+            
 
             // Retrieve the info from the gamesDictionary
-            gamesDictionary steamGames = new gamesDictionary("steam.txt");
-            string ID = steamGames.retrieveID("counterstrike");
-            // Take the ID and read the JSON and get the game file
-            JSONReader fileReader = new JSONReader();
-            GameInstance game = fileReader.getSteamGame(ID);
-            // Add the game
-            if (game != null)
+
+            //gamesDictionary steamGames = new gamesDictionary("steam.txt");
+            //string ID = steamGames.retrieveID("counterstrike");
+
+
+            //AppHost host = (AppHost)FindForm();
+            //string ID = null;
+            //if(host != null)
+            //{
+            //    ID = host.steamApplication.AppId.ToString();
+            //    foreach (SteamApp app in host.steamApps)
+            //    {
+            //        //ID = app.AppId.ToString();
+
+            //        //JSONReader fileReader = new JSONReader();
+            //        //GameInstance game = fileReader.getGameData(ID);
+
+            //        //if (game != null)
+            //        //{
+            //        //    db.addEntry(game);
+            //        //}
+            //    }
+            //}
+
+            //JSONReader fileReader = new JSONReader();
+            //GameInstance game = fileReader.getGameData(ID);
+
+
+            //// Take the ID and read the JSON and get the game file
+            //if (game != null)
+            //{
+            //    db.addEntry(game);
+            //}
+
+
+            ////JSONReader fileReader = new JSONReader();
+            ////GameInstance game = fileReader.getGameData(ID);
+            ////// Add the game
+            ////if (game != null)
+            ////{
+            ////    db.addEntry(game);
+            ////}
+
+            ////GameInstance game1 = new GameInstance("Minecraft", 2.99m, "A game", "An image", "Gamestop", 23.99m, 23.99m, "PNG", "PNG");
+            ////GameInstance game2 = new GameInstance("Fortnite", 22.99m, "A game", "An image", "Gamestop", 26.99m, 23.99m, "PNG", "PNG");
+
+            ////db.addEntry(game1);
+            ////db.addEntry(game2);
+        }
+
+        private void Library_Selected(object sender, EventArgs e)
+        {
+            databaseInstance clicked = (databaseInstance)sender;
+            _activeLibrary = clicked.DatabaseName;
+
+            foreach (databaseInstance entry in 
+                databaseContainer.Controls.OfType<databaseInstance>())
             {
-                db.addEntry(game);
+                entry.IsActive = entry == clicked;
             }
 
-            //GameInstance game1 = new GameInstance("Minecraft", 2.99m, "A game", "An image", "Gamestop", 23.99m, 23.99m, "PNG", "PNG");
-            //GameInstance game2 = new GameInstance("Fortnite", 22.99m, "A game", "An image", "Gamestop", 26.99m, 23.99m, "PNG", "PNG");
+            LoadGames(_activeLibrary);
+        }
 
-            //db.addEntry(game1);
-            //db.addEntry(game2);
+        // Transfer data to be used in the UI
+
+        private void RefreshLibraries()
+        {
+            string search = SearchText(serNav, NavPlaceholder);
+
+            List<string> names = UiData.Libraries
+                .Select(l => l.Name)
+                .Where(n => n.IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0)
+                .ToList();
+
+            databaseContainer.SuspendLayout();
+
+            foreach (Control c in databaseContainer.Controls.Cast<Control>().ToList())
+            {
+                databaseContainer.Controls.Remove(c);
+                c.Dispose();
+            }
+
+            for (int i = names.Count - 1; i >= 0; i--)
+            {
+                databaseInstance entry = new databaseInstance();
+                entry.DatabaseName = names[i];
+                entry.Dock = DockStyle.Top;
+                entry.IsActive = names[i] == _activeLibrary;
+                entry.Selected += Library_Selected;
+                databaseContainer.Controls.Add(entry);
+            }
+
+            databaseContainer.ResumeLayout();
+        }
+
+        private void LoadGames(string library)
+        {
+            if (library == null)
+            {
+                _games = UiData.AllGames();
+            }
+            else
+            {
+                LibraryData lib = UiData.Find(library);
+                _games = lib != null ? lib.Games.ToList() : new List<GameData>();
+            }
+
+            RenderGames();
+        }
+
+        // Applies search box and filter 
+        private void RenderGames()
+        {
+            string search = SearchText(serRec, RecPlaceholder);
+            
+            List<GameData> shown = _games
+                .Where(g => search.Length == 0 ||
+                (g.Name != null && g.Name.IndexOf(search,
+                StringComparison.OrdinalIgnoreCase) >= 0))
+                .Where(g => _filter == null || _filter.Matches(g))
+                .ToList();
+
+            _gameFlow.SuspendLayout();
+
+            foreach (Control c in _gameFlow.Controls.Cast<Control>().ToList())
+            {
+                _gameFlow.Controls.Remove(c);
+                c.Dispose();
+            }
+
+            foreach (GameData game in shown)
+            {
+                gamePanel card = new gamePanel();
+                card.LibraryChanged += (s, e) => LoadGames(_activeLibrary);
+                card.Margin = new Padding(6);
+                card.SetGame(game);
+                _gameFlow.Controls.Add(card);
+            }
+
+            if (shown.Count == 0)
+            {
+                _gameFlow.Controls.Add(new Label
+                {
+                    Text = _games.Count == 0 ? "No games in here yet." : "No games match search",
+                    AutoSize = true,
+                    ForeColor = Theme.TextMuted,
+                    BackColor = Color.Transparent,
+                    Margin = new Padding(12)
+                });
+            }
+
+            _gameFlow.ResumeLayout();
+        }
+
+        private void btnHome_Click(object sender, EventArgs e) 
+        {
+            _activeLibrary = null;
+            _filter = null;
+
+            ResetSearchBox(serNav, NavPlaceholder);
+            ResetSearchBox(serRec, RecPlaceholder);
+            btnHome.Focus();
+
+            UpdateAdvancedButton();
+            RefreshLibraries();
+            LoadGames(null);
         }
 
         private void splitContainer1_Panel2_Paint(object sender, PaintEventArgs e) { }
-
-        private void btnHome_Click(object sender, EventArgs e) { }
     }
 }

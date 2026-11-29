@@ -167,3 +167,6 @@ C:\Users\thega\Desktop\GamersHoard\SeniorDesignProject\obj\x86\Debug\SeniorDesig
 C:\Users\thega\Desktop\GamersHoard\SeniorDesignProject\obj\x86\Debug\SeniorDesignProject.pdb
 C:\Users\thega\Desktop\GamersHoard\SeniorDesignProject\obj\x86\Debug\SeniorDesignProject.exe.config
 C:\Users\thega\Desktop\GamersHoard\SeniorDesignProject\obj\x86\Debug\SeniorDesignProject.AppHost.resources
+C:\Users\schin\Desktop\CSStuff\CS499\GamersHoard\SeniorDesignProject\obj\x86\Debug\SeniorDesignProject.AppHost.resources
+C:\Users\schin\Desktop\CSStuff\CS499\GamersHoard\SeniorDesignProject\bin\x86\Debug\Newtonsoft.Json.dll
+C:\Users\schin\Desktop\CSStuff\CS499\GamersHoard\SeniorDesignProject\bin\x86\Debug\Newtonsoft.Json.xml
