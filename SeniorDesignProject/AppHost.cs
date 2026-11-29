@@ -34,7 +34,8 @@ namespace SeniorDesignProject
 
         private async void AppHost_Load(object sender, EventArgs e)
         {
-            // Playwright Stuff
+            // Start of Web-Scraping. Best to keep running as there is very
+            // little control of the search.
             PlaywrightScraper scraper = new PlaywrightScraper();
 
             List<GameStopData> products = await scraper.GetProductsAsync(
@@ -42,6 +43,11 @@ namespace SeniorDesignProject
                 );
 
             Console.WriteLine("Total products retrieved: " + products.Count);
+
+            // End of Web-Scraper call.
+
+            // Start of RAWG Service - Keep the same for search functionality.
+            // This entire section can be moved to whichever file owns search functionality.
 
             string rawgAPIkey = "";
 
@@ -51,7 +57,7 @@ namespace SeniorDesignProject
             {
                 // Search for Portal 2
                 List<RawGame> games =
-                    await rawgService.SearchGamesAsync("Portal 2");
+                    await rawgService.SearchGamesAsync("Portal 2"); // Replace this with the user input in string argument. 
 
                 // Display the search results
                 foreach (RawGame Rgame in games)
@@ -65,7 +71,7 @@ namespace SeniorDesignProject
                 // Retrieve and save the first matching game's JSON
                 if (games.Count > 0)
                 {
-                    await rawgService.SaveGameDetailsAsync(games[0].ID);
+                    await rawgService.SaveGameDetailsAsync(games[0].ID); // This is calling the specific game in the search field.
 
                     Console.WriteLine("Game JSON saved successfully!");
                 }
@@ -78,6 +84,10 @@ namespace SeniorDesignProject
             {
                 Console.WriteLine("RAWG API Error: " + ex.Message);
             }
+
+            // END of Rawg Service
+
+            // Start of Steam Service. Keep partially running for base list of games. 
 
             string steamAPIkey = "FFD6CDF82914056731409CE473D539F4";
 
@@ -92,6 +102,8 @@ namespace SeniorDesignProject
 
                 await Task.Delay(2000);
             }
+
+            // END of Steam Service
 
         }
 
