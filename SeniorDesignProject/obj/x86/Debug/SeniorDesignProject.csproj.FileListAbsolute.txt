@@ -109,6 +109,9 @@ C:\Dev\GamersHoard\SeniorDesignProject\obj\x86\Debug\SeniorDesignProject.csproj.
 C:\Dev\GamersHoard\SeniorDesignProject\obj\x86\Debug\SeniorDe.E33ABF4C.Up2Date
 C:\Dev\GamersHoard\SeniorDesignProject\obj\x86\Debug\SeniorDesignProject.exe
 C:\Dev\GamersHoard\SeniorDesignProject\obj\x86\Debug\SeniorDesignProject.pdb
+C:\Users\schin\Desktop\CSStuff\CS499\GamersHoard\SeniorDesignProject\obj\x86\Debug\SeniorDesignProject.AppHost.resources
+C:\Users\schin\Desktop\CSStuff\CS499\GamersHoard\SeniorDesignProject\bin\x86\Debug\Newtonsoft.Json.dll
+C:\Users\schin\Desktop\CSStuff\CS499\GamersHoard\SeniorDesignProject\bin\x86\Debug\Newtonsoft.Json.xml
 C:\Users\thega\Desktop\GamersHoard\SeniorDesignProject\bin\x86\Debug\packages\SQLitePCLRaw.lib.e_sqlite3.3.53.3\runtimes\win-x86\native\e_sqlite3.dll
 C:\Users\thega\Desktop\GamersHoard\SeniorDesignProject\bin\x86\Debug\packages\SQLite.3.53.4\runtimes\win-x86\native\e_sqlite3.dll
 C:\Users\thega\Desktop\GamersHoard\SeniorDesignProject\bin\x86\Debug\SeniorDesignProject.exe.config
@@ -154,6 +157,7 @@ C:\Users\thega\Desktop\GamersHoard\SeniorDesignProject\bin\x86\Debug\System.Memo
 C:\Users\thega\Desktop\GamersHoard\SeniorDesignProject\bin\x86\Debug\System.Numerics.Vectors.xml
 C:\Users\thega\Desktop\GamersHoard\SeniorDesignProject\bin\x86\Debug\System.Runtime.CompilerServices.Unsafe.xml
 C:\Users\thega\Desktop\GamersHoard\SeniorDesignProject\obj\x86\Debug\SeniorDesignProject.csproj.AssemblyReference.cache
+C:\Users\thega\Desktop\GamersHoard\SeniorDesignProject\obj\x86\Debug\SeniorDesignProject.AppHost.resources
 C:\Users\thega\Desktop\GamersHoard\SeniorDesignProject\obj\x86\Debug\SeniorDesignProject.databaseInstance.resources
 C:\Users\thega\Desktop\GamersHoard\SeniorDesignProject\obj\x86\Debug\SeniorDesignProject.gamePanel.resources
 C:\Users\thega\Desktop\GamersHoard\SeniorDesignProject\obj\x86\Debug\SeniorDesignProject.GameSearch.resources
@@ -166,7 +170,3 @@ C:\Users\thega\Desktop\GamersHoard\SeniorDesignProject\obj\x86\Debug\SeniorDe.E3
 C:\Users\thega\Desktop\GamersHoard\SeniorDesignProject\obj\x86\Debug\SeniorDesignProject.exe
 C:\Users\thega\Desktop\GamersHoard\SeniorDesignProject\obj\x86\Debug\SeniorDesignProject.pdb
 C:\Users\thega\Desktop\GamersHoard\SeniorDesignProject\obj\x86\Debug\SeniorDesignProject.exe.config
-C:\Users\thega\Desktop\GamersHoard\SeniorDesignProject\obj\x86\Debug\SeniorDesignProject.AppHost.resources
-C:\Users\schin\Desktop\CSStuff\CS499\GamersHoard\SeniorDesignProject\obj\x86\Debug\SeniorDesignProject.AppHost.resources
-C:\Users\schin\Desktop\CSStuff\CS499\GamersHoard\SeniorDesignProject\bin\x86\Debug\Newtonsoft.Json.dll
-C:\Users\schin\Desktop\CSStuff\CS499\GamersHoard\SeniorDesignProject\bin\x86\Debug\Newtonsoft.Json.xml
