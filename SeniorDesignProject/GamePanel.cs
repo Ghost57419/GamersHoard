@@ -253,7 +253,13 @@ namespace SeniorDesignProject
             }
             else
             {
-                if (!lib.Games.Contains(_game)) lib.Games.Add(_game);
+                if (!lib.Games.Contains(_game))
+                {
+                    //lib.Games.Add(_game);
+                    lib.addData(_game);
+                }
+
+                
                 message = "Added to " + lib.Name;
             }
 

@@ -348,8 +348,8 @@ namespace SeniorDesignProject
             ResetSearchBox(serNav, NavPlaceholder);
 
             _activeLibrary = name;
-            DatabaseTool db = new DatabaseTool(name);
-            monitorObject.addDatabase(db, name);
+            DatabaseTool db = monitorObject.getOrCreateDatabase(name);
+            //monitorObject.addDatabase(db, name);
 
             RefreshLibraries();
             LoadGames(name);

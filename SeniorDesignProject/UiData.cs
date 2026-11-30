@@ -1,12 +1,14 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Drawing;
+using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using static System.Net.WebRequestMethods;
 
 // Gathers all relevant game information needed for the UI
 
@@ -52,19 +54,50 @@ namespace SeniorDesignProject
         public string Name { get; set; }
         public int index;
         public List<GameData> Games { get; set; }
-
-        public LibraryData(string name, monitor monitorObject, int indexCount)
+        public List<GameInstance> instances;
+        private DatabaseTool db;
+        public monitor objectMon;
+        public LibraryData(string name, ref monitor monitorObject, int indexCount)
         {
+            objectMon = monitorObject;
             Name = name;
-            DatabaseTool db = new DatabaseTool(name);
+            db = monitorObject.getOrCreateDatabase(name);
             index = indexCount;
             monitorObject.addDatabase(db, name);
             Games = new List<GameData>();
+
+            instances = new List<GameInstance>();
+            instances = db.getAllGames();
+
+
+
+            // This will not happen if there is no data currently in the database
+            if (instances.Count > 0)
+            {
+                foreach (GameInstance game in instances)
+                {
+                    GameData temp = new GameData();
+                    temp.Name = game.Name;
+                    temp.Store = game.BestStore;
+                    temp.Price = game.CurrentPrice;
+                    temp.Description = game.Description;
+                    temp.CoverPath = game.Image;
+
+                    Games.Add(temp);
+                }
+            }
         }
 
 
-        public void addData(GameData game, monitor monitorObject)
+        public void addData(GameData game)
         {
+            if (game == null)
+                return;
+
+            if (Games.Contains(game))
+                return;
+
+
             GameInstance gameObject = new GameInstance(
                 game.Name,
                 game.Price,
@@ -77,8 +110,8 @@ namespace SeniorDesignProject
                 game.CoverPath
                 );
 
-
-            monitorObject.databases[index].addEntry(gameObject);
+            db.addEntry(gameObject);
+            Games.Add(game);
         }
     }
 
@@ -93,8 +126,8 @@ namespace SeniorDesignProject
 
         static UiData()
         {
-            LibraryData favorites = new LibraryData("Favorites", monitorObject, 0);
-            LibraryData wishlist = new LibraryData("Wishlist", monitorObject, 1);
+            //LibraryData favorites = new LibraryData("Favorites", monitorObject, 0);
+            //LibraryData wishlist = new LibraryData("Wishlist", monitorObject, 1);
 
             // Premade favorite games and stuff for testing
 
@@ -103,7 +136,8 @@ namespace SeniorDesignProject
                 Name = "Deus Ex (2000)",
                 Store = "Steam",
                 Price = 4.99m,
-                Description = "Really good game"
+                Description = "Really good game",
+                CoverPath = "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/10/header.jpg?t=1745368572"
             };
 
             GameData gta = new GameData
@@ -127,60 +161,51 @@ namespace SeniorDesignProject
             Catalog.Add(gta);
             Catalog.Add(yoMama);
 
-            // Adding games to libraries
-            favorites.addData(deusEx, monitorObject);
-            favorites.addData(gta, monitorObject);
-            wishlist.addData(yoMama, monitorObject);
+            //// Adding games to libraries
+            //favorites.addData(deusEx, monitorObject);
+            //favorites.addData(gta, monitorObject);
+            //wishlist.addData(yoMama, monitorObject);
+
+            // Check monitor for any additional databases
+            for (int i = 0; i < monitorObject.databases.Count; i++)
+            {
+                LibraryData libraryInstance = new LibraryData(monitorObject.databaseNames[i], ref monitorObject, indexCounter);
+
+                
+                
+
+
+
+                // This will not happen if there is no data currently in the database
+                if (libraryInstance.instances.Count > 0)
+                {
+                    foreach (GameInstance game in libraryInstance.instances)
+                    {
+                        GameData temp = new GameData();
+                        temp.Name = game.Name;
+                        temp.Store = game.BestStore;
+                        temp.Price = game.CurrentPrice;
+                        temp.Description = game.Description;
+                        temp.CoverPath = game.Image;
+                        libraryInstance.addData(temp);
+                    }
+                }
+                
+
+
+                Libraries.Add(libraryInstance);
+                indexCounter++;
+            }
+
+
+
 
             // Adding libraries to library list
-            Libraries.Add(favorites);
-            Libraries.Add(wishlist);
+            //Libraries.Add(favorites);
+            //Libraries.Add(wishlist);
 
 
-            //try
-            //{
-            //    LibraryData favorites = new LibraryData("Favorites", monitorObject, 0);
-            //    LibraryData wishlist = new LibraryData("Wishlist", monitorObject, 1);
-
-            //    // Premade game data...
-            //    GameData deusEx = new GameData
-            //    {
-            //        Name = "Deus Ex (2000)",
-            //        Store = "Steam",
-            //        Price = 4.99m,
-            //        Description = "Really good game"
-            //    };
-
-            //    GameData gta = new GameData
-            //    {
-            //        Name = "GTA VI",
-            //        Store = "GameStop",
-            //        Price = 79.99m,
-            //        Description = "A big big game with a mature rating"
-            //    };
-
-            //    GameData yoMama = new GameData
-            //    {
-            //        Name = "Yo mama",
-            //        Store = "Fanatical",
-            //        Price = 0.69m,
-            //        Description = "A good price"
-            //    };
-
-
-            //    // Adding games to libraries
-            //    favorites.addData(deusEx, monitorObject);
-            //    favorites.addData(gta, monitorObject);
-            //    wishlist.addData(yoMama, monitorObject);
-
-            //    Libraries.Add(favorites);
-            //    Libraries.Add(wishlist);
-            //}
-            //catch (Exception ex)
-            //{
-            //    MessageBox.Show(ex.ToString(), "UiData Initialization Error");
-            //    throw;
-            //}
+            
         }
 
         public static LibraryData Find(String name)
@@ -191,7 +216,7 @@ namespace SeniorDesignProject
 
         public static LibraryData AddLibrary(string name)
         {
-            LibraryData lib = new LibraryData(name, monitorObject, indexCounter);
+            LibraryData lib = new LibraryData(name, ref monitorObject, indexCounter);
             Libraries.Add(lib);
             indexCounter++;
             return lib;
@@ -244,12 +269,12 @@ namespace SeniorDesignProject
 
             try
             {
-                if (!File.Exists(path))
+                if (!System.IO.File.Exists(path))
                 {
                     return null;
                 }
 
-                using (FileStream fs = File.OpenRead(path))
+                using (FileStream fs = System.IO.File.OpenRead(path))
                 using (Image img = Image.FromStream(fs))
                 {
                     return new Bitmap(img);
