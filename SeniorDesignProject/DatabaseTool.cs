@@ -188,9 +188,9 @@ namespace SeniorDesignProject
             }
         }
 
-        public void removeEntry(GameInstance game)
+        public void removeEntry(string game)
         {
-            string commandRemoveElement = $"DELETE FROM {tableName} WHERE Name = \"{game.Name}\";";
+            string commandRemoveElement = $"DELETE FROM {tableName} WHERE Name = \'{game}\';";
 
             using (SqliteCommand cmd = new SqliteCommand(commandRemoveElement, dbConnection))
             {
