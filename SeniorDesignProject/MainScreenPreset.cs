@@ -348,7 +348,7 @@ namespace SeniorDesignProject
                     //Console.WriteLine("-----------------------------");
                     //host = (AppHost)FindForm();
                     decimal price = 0.0m;
-                    Console.WriteLine("Attempted Gamestop shit: " + gameName + " : " + Rgame.Name);
+                    Console.WriteLine("Attempted Gamestop retrieval: " + gameName + " : " + Rgame.Name);
 
                     string rawgName = NormalizeGameName(Rgame.Name);
 

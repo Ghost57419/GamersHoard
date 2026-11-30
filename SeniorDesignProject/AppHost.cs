@@ -13,9 +13,15 @@ namespace SeniorDesignProject
 {
     public class AppHost : Form
     {
-        public SteamApp steamApplication;
+        public SteamApp steamApplication; // Might could delete this one
         public List<SteamApp> steamApps = new List<SteamApp>();
         public List<GameStopData> products = new List<GameStopData>();
+
+        private SteamService steamService;
+
+        // Booleans for the background Steam processes
+        private bool allowClose = false;
+
         public AppHost()
         {
             Text = "Senior Design Project";
@@ -29,6 +35,7 @@ namespace SeniorDesignProject
             home.Dock = DockStyle.Fill;
             Controls.Add(home);
             Load += AppHost_Load;
+            FormClosing += AppHost_FormClosing;
 
 
         }
@@ -37,13 +44,13 @@ namespace SeniorDesignProject
         {
             // Start of Web-Scraping. Best to keep running as there is very
             // little control of the search.
-            PlaywrightScraper scraper = new PlaywrightScraper();
+            // PlaywrightScraper scraper = new PlaywrightScraper();
 
-            products = await scraper.GetProductsAsync(
-                "https://www.gamestop.com/video-games"
-                );
+            // products = await scraper.GetProductsAsync(
+              //  "https://www.gamestop.com/video-games"
+               // );
 
-            Console.WriteLine("Total products retrieved: " + products.Count);
+            // Console.WriteLine("Total products retrieved: " + products.Count);
 
             // End of Web-Scraper call.
 
@@ -93,17 +100,29 @@ namespace SeniorDesignProject
 
             string steamAPIkey = "FFD6CDF82914056731409CE473D539F4";
 
-            SteamService steamService = new SteamService(steamAPIkey);
+            steamService = new SteamService(steamAPIkey);
 
-            steamApps = await steamService.GetAppListAsync();
+            //Start the background updater.
+            await steamService.StartBackgroundCatalogueUpdaterAsync();
 
-            foreach(SteamApp app in steamApps)
+            Console.WriteLine("Steam background updater started.");
+
+            // Test of Steam Search functionality.
+            List<SteamApp> results = await steamService.GetSteamGame("Portal");
+
+            // Display the search results
+            Console.WriteLine("\n========== STEAM SEARCH RESULTS ==========");
+
+            Console.WriteLine("Search term: Portal");
+
+            Console.WriteLine("Results found: " + results.Count);
+
+            foreach(SteamApp app in results)
             {
-                steamApplication = app;
-                await steamService.SaveAppDetailsAsync(app.AppId, app.Name);
-
-                await Task.Delay(2000);
+                Console.WriteLine("App ID: " + app.AppId + " | Name: " + app.Name);
             }
+
+            Console.WriteLine("==========================================\n");
 
             // END of Steam Service
 
@@ -120,6 +139,27 @@ namespace SeniorDesignProject
             this.Load += new System.EventHandler(this.AppHost_Load_1);
             this.ResumeLayout(false);
 
+        }
+
+        private async void AppHost_FormClosing(object sender, FormClosingEventArgs e)
+        {
+            if(allowClose)
+            {
+                return;
+            }
+
+            // Prevent the application from closing immediately.
+            e.Cancel = true;
+
+            // Stop the Steam background updater.
+            if(steamService != null)
+            {
+                await steamService.StopBackgroundCatalogueUpdaterAsync();
+            }
+
+            // Allow the application to close now.
+            allowClose = true;
+            Close();
         }
 
         private void AppHost_Load_1(object sender, EventArgs e)
