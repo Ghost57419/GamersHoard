@@ -32,6 +32,7 @@ namespace SeniorDesignProject
         private List<GameData> _games = new List<GameData>();
 
         private monitor monitorObject = new monitor();
+        private AppHost host;
         public MainScreenPreset()
         {
             InitializeComponent();
@@ -52,6 +53,8 @@ namespace SeniorDesignProject
 
             RefreshLibraries();
             LoadGames(null);
+
+            host = (AppHost)FindForm();
         }
 
         private void ApplyLayout()
@@ -292,17 +295,46 @@ namespace SeniorDesignProject
             };
         }
 
+        private string NormalizeGameName(string name)
+        {
+            if (string.IsNullOrWhiteSpace(name))
+                return "";
+
+            // Remove the platform suffix after the final hyphen
+            int separatorIndex = name.LastIndexOf('-');
+
+            if (separatorIndex >= 0)
+                name = name.Substring(0, separatorIndex);
+
+            // Normalize whitespace
+            name = name.Trim();
+            name = System.Text.RegularExpressions.Regex.Replace(name, @"\s+", " ");
+
+            return name;
+        }
 
         private async Task<List<GameInstance>> RawgFindGame(string gameName)
         {
             List<GameInstance> gamesInstances = new List<GameInstance>();
+            host = FindForm() as AppHost;
+            if (host == null)
+            {
+                Console.WriteLine("Could not find AppHost!");
+                return gamesInstances;
+            }
 
-            string rawgAPIkey = "";
+            if (host.products == null || host.products.Count == 0)
+            {
+                Console.WriteLine("GameStop products have not been loaded!");
+                return gamesInstances;
+            }
+            
+            
+            string rawgAPIkey = "f3fe4b846f884541acd648c4ec5c5724";
             RawgService rawgService = new RawgService(rawgAPIkey);
 
             try
             {
-                // Search for Portal 2
                 List<RawGame> games =
                     await rawgService.SearchGamesAsync(gameName); // Replace this with the user input in string argument. 
 
@@ -314,7 +346,33 @@ namespace SeniorDesignProject
                     //Console.WriteLine("Release Date: " + Rgame.Released);
                     //Console.WriteLine("Rating: " + Rgame.Rating);
                     //Console.WriteLine("-----------------------------");
-                    GameInstance gameObject = new GameInstance(Rgame.Name, 0.0m, null, Rgame.BackgroundImage, null, 0.0m, 0.0m, null, null);
+                    //host = (AppHost)FindForm();
+                    decimal price = 0.0m;
+                    Console.WriteLine("Attempted Gamestop shit: " + gameName + " : " + Rgame.Name);
+
+                    string rawgName = NormalizeGameName(Rgame.Name);
+
+                    foreach (GameStopData product in host.products)
+                    {
+                        string gameStopName = NormalizeGameName(product.GameSName);
+
+                        Console.WriteLine($"GameStop: [{gameStopName}] Length: {gameStopName.Length}");
+                        Console.WriteLine($"RAWG:     [{rawgName}] Length: {rawgName.Length}");
+                        Console.WriteLine("-----------------------------");
+                    }
+
+                    GameStopData match = host.products.FirstOrDefault(p => string.Equals(NormalizeGameName(p.GameSName), NormalizeGameName(Rgame.Name), StringComparison.OrdinalIgnoreCase));
+
+                    if (match != null)
+                    {
+                        Console.WriteLine("GameStop match found: " + match.GameSName);
+                        price = match.GameSPrice;
+                    }
+                    Console.WriteLine(price.ToString());
+                    GameInstance gameObject = new GameInstance(Rgame.Name, price, null, Rgame.BackgroundImage, null, price, price, null, null);
+
+                    host = (AppHost)FindForm();
+
                     gamesInstances.Add(gameObject);
                 }
                 // Retrieve and save the first matching game's JSON

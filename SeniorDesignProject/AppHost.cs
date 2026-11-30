@@ -15,6 +15,7 @@ namespace SeniorDesignProject
     {
         public SteamApp steamApplication;
         public List<SteamApp> steamApps = new List<SteamApp>();
+        public List<GameStopData> products = new List<GameStopData>();
         public AppHost()
         {
             Text = "Senior Design Project";
@@ -38,7 +39,7 @@ namespace SeniorDesignProject
             // little control of the search.
             PlaywrightScraper scraper = new PlaywrightScraper();
 
-            List<GameStopData> products = await scraper.GetProductsAsync(
+            products = await scraper.GetProductsAsync(
                 "https://www.gamestop.com/video-games"
                 );
 
