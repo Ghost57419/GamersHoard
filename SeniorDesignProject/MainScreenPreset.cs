@@ -4,7 +4,7 @@ using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 using System.Collections.Generic;
-
+using System.Threading.Tasks;
 namespace SeniorDesignProject
 {
 
@@ -227,7 +227,42 @@ namespace SeniorDesignProject
             btnAdvSer.Click += btnAdvSer_Click;
 
             SetupPlaceholder(serNav, NavPlaceholder, RefreshLibraries);
-            SetupPlaceholder(serRec, RecPlaceholder, RenderGames);
+
+            // Keep placeholder functionality
+            SetupPlaceholder(serRec, RecPlaceholder, () => { });
+
+            // Only search when Enter is pressed
+            serRec.KeyDown += async (s, e) =>
+            {
+                if (e.KeyCode == Keys.Enter)
+                {
+                    e.SuppressKeyPress = true;
+
+                    string search = SearchText(serRec, RecPlaceholder);
+
+                    if (!string.IsNullOrWhiteSpace(search))
+                    {
+                        List<GameInstance> gameList =
+                            await RawgFindGame(search);
+
+                        foreach (GameInstance gameObject in gameList)
+                        {
+                            GameData temp = new GameData
+                            {
+                                Name = gameObject.Name,
+                                Store = gameObject.BestStore,
+                                Price = gameObject.CurrentPrice,
+                                Description = gameObject.Description,
+                                CoverPath = gameObject.Image
+                            };
+
+                            UiData.Catalog.Add(temp);
+                        }
+
+                        LoadGames(null);
+                    }
+                }
+            };
         }
 
         private void SetupPlaceholder(TextBox box, string placeholder, Action onChange)
@@ -252,8 +287,54 @@ namespace SeniorDesignProject
 
             box.TextChanged += (s, e) =>
             {
-                if (box.Text != placeholder) onChange();
+                if (box.Text != placeholder)
+                    onChange();
             };
+        }
+
+
+        private async Task<List<GameInstance>> RawgFindGame(string gameName)
+        {
+            List<GameInstance> gamesInstances = new List<GameInstance>();
+
+            string rawgAPIkey = "";
+            RawgService rawgService = new RawgService(rawgAPIkey);
+
+            try
+            {
+                // Search for Portal 2
+                List<RawGame> games =
+                    await rawgService.SearchGamesAsync(gameName); // Replace this with the user input in string argument. 
+
+                // Display the search results
+                foreach (RawGame Rgame in games)
+                {
+                    //Console.WriteLine("RAWG ID" + Rgame.ID);
+                    //Console.WriteLine("Game Name: " + Rgame.Name);
+                    //Console.WriteLine("Release Date: " + Rgame.Released);
+                    //Console.WriteLine("Rating: " + Rgame.Rating);
+                    //Console.WriteLine("-----------------------------");
+                    GameInstance gameObject = new GameInstance(Rgame.Name, 0.0m, null, Rgame.BackgroundImage, null, 0.0m, 0.0m, null, null);
+                    gamesInstances.Add(gameObject);
+                }
+                // Retrieve and save the first matching game's JSON
+                if (games.Count > 0)
+                {
+                    await rawgService.SaveGameDetailsAsync(games[0].ID); // This is calling the specific game in the search field.
+
+                    Console.WriteLine("Game JSON saved successfully!");
+                }
+                else
+                {
+                    Console.WriteLine("No games were found.");
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("RAWG API Error: " + ex.Message);
+            }
+
+            return gamesInstances;
         }
 
         private static string SearchText(TextBox box, string placeholder)

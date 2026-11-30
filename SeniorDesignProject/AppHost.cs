@@ -48,42 +48,43 @@ namespace SeniorDesignProject
 
             // Start of RAWG Service - Keep the same for search functionality.
             // This entire section can be moved to whichever file owns search functionality.
+            // If an entire section of code can be moved, then there is no point in it being here
 
-            string rawgAPIkey = "";
+            //string rawgAPIkey = "";
+            //// f3fe4b846f884541acd648c4ec5c5724
+            //RawgService rawgService = new RawgService(rawgAPIkey);
 
-            RawgService rawgService = new RawgService(rawgAPIkey);
+            //try
+            //{
+            //    // Search for Portal 2
+            //    List<RawGame> games =
+            //        await rawgService.SearchGamesAsync("Portal 2"); // Replace this with the user input in string argument. 
 
-            try
-            {
-                // Search for Portal 2
-                List<RawGame> games =
-                    await rawgService.SearchGamesAsync("Portal 2"); // Replace this with the user input in string argument. 
+            //    // Display the search results
+            //    foreach (RawGame Rgame in games)
+            //    {
+            //        Console.WriteLine("RAWG ID" + Rgame.ID);
+            //        Console.WriteLine("Game Name: " + Rgame.Name);
+            //        Console.WriteLine("Release Date: " + Rgame.Released);
+            //        Console.WriteLine("Rating: " + Rgame.Rating);
+            //        Console.WriteLine("-----------------------------");
+            //    }
+            //    // Retrieve and save the first matching game's JSON
+            //    if (games.Count > 0)
+            //    {
+            //        await rawgService.SaveGameDetailsAsync(games[0].ID); // This is calling the specific game in the search field.
 
-                // Display the search results
-                foreach (RawGame Rgame in games)
-                {
-                    Console.WriteLine("RAWG ID" + Rgame.ID);
-                    Console.WriteLine("Game Name: " + Rgame.Name);
-                    Console.WriteLine("Release Date: " + Rgame.Released);
-                    Console.WriteLine("Rating: " + Rgame.Rating);
-                    Console.WriteLine("-----------------------------");
-                }
-                // Retrieve and save the first matching game's JSON
-                if (games.Count > 0)
-                {
-                    await rawgService.SaveGameDetailsAsync(games[0].ID); // This is calling the specific game in the search field.
-
-                    Console.WriteLine("Game JSON saved successfully!");
-                }
-                else
-                {
-                    Console.WriteLine("No games were found.");
-                }
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine("RAWG API Error: " + ex.Message);
-            }
+            //        Console.WriteLine("Game JSON saved successfully!");
+            //    }
+            //    else
+            //    {
+            //        Console.WriteLine("No games were found.");
+            //    }
+            //}
+            //catch (Exception ex)
+            //{
+            //    Console.WriteLine("RAWG API Error: " + ex.Message);
+            //}
 
             // END of Rawg Service
 
