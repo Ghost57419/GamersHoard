@@ -341,12 +341,12 @@ namespace SeniorDesignProject
                 // Display the search results
                 foreach (RawGame Rgame in games)
                 {
-                    //Console.WriteLine("RAWG ID" + Rgame.ID);
-                    //Console.WriteLine("Game Name: " + Rgame.Name);
-                    //Console.WriteLine("Release Date: " + Rgame.Released);
-                    //Console.WriteLine("Rating: " + Rgame.Rating);
-                    //Console.WriteLine("-----------------------------");
-                    //host = (AppHost)FindForm();
+                    Console.WriteLine("RAWG ID" + Rgame.ID);
+                    Console.WriteLine("Game Name: " + Rgame.Name);
+                    Console.WriteLine("Release Date: " + Rgame.Released);
+                    Console.WriteLine("Rating: " + Rgame.Rating);
+                    Console.WriteLine("-----------------------------");
+                    host = (AppHost)FindForm();
                     decimal price = 0.0m;
                     Console.WriteLine("Attempted Gamestop retrieval: " + gameName + " : " + Rgame.Name);
 

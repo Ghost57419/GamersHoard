@@ -42,89 +42,46 @@ namespace SeniorDesignProject
 
         private async void AppHost_Load(object sender, EventArgs e)
         {
-            // Start of Web-Scraping. Best to keep running as there is very
-            // little control of the search.
-            // PlaywrightScraper scraper = new PlaywrightScraper();
-
-            // products = await scraper.GetProductsAsync(
-              //  "https://www.gamestop.com/video-games"
-               // );
-
-            // Console.WriteLine("Total products retrieved: " + products.Count);
-
-            // End of Web-Scraper call.
-
-            // Start of RAWG Service - Keep the same for search functionality.
-            // This entire section can be moved to whichever file owns search functionality.
-            // If an entire section of code can be moved, then there is no point in it being here
-
-            //string rawgAPIkey = "";
-            //// f3fe4b846f884541acd648c4ec5c5724
-            //RawgService rawgService = new RawgService(rawgAPIkey);
-
-            //try
-            //{
-            //    // Search for Portal 2
-            //    List<RawGame> games =
-            //        await rawgService.SearchGamesAsync("Portal 2"); // Replace this with the user input in string argument. 
-
-            //    // Display the search results
-            //    foreach (RawGame Rgame in games)
-            //    {
-            //        Console.WriteLine("RAWG ID" + Rgame.ID);
-            //        Console.WriteLine("Game Name: " + Rgame.Name);
-            //        Console.WriteLine("Release Date: " + Rgame.Released);
-            //        Console.WriteLine("Rating: " + Rgame.Rating);
-            //        Console.WriteLine("-----------------------------");
-            //    }
-            //    // Retrieve and save the first matching game's JSON
-            //    if (games.Count > 0)
-            //    {
-            //        await rawgService.SaveGameDetailsAsync(games[0].ID); // This is calling the specific game in the search field.
-
-            //        Console.WriteLine("Game JSON saved successfully!");
-            //    }
-            //    else
-            //    {
-            //        Console.WriteLine("No games were found.");
-            //    }
-            //}
-            //catch (Exception ex)
-            //{
-            //    Console.WriteLine("RAWG API Error: " + ex.Message);
-            //}
-
-            // END of Rawg Service
 
             // Start of Steam Service. Keep partially running for base list of games. 
 
-            // string steamAPIkey = "FFD6CDF82914056731409CE473D539F4";
-
-            // steamService = new SteamService(steamAPIkey);
-             
-            // Start the background updater.
-            // await steamService.StartBackgroundCatalogueUpdaterAsync();
-
-            // Console.WriteLine("Steam background updater started.");
+            //    string steamAPIkey = "FFD6CDF82914056731409CE473D539F4";
+            //
+            //    steamService = new SteamService(steamAPIkey);
+            //     
+            //    // Start the background updater.
+            //    await steamService.StartBackgroundCatalogueUpdaterAsync();
+            //
+            //    Console.WriteLine("Steam background updater started.");
 
             // Test of Steam Search functionality.
-            // List<SteamApp> results = await steamService.GetSteamGame("Portal");
-
-            // Display the search results
-            // Console.WriteLine("\n========== STEAM SEARCH RESULTS ==========");
-
-            // Console.WriteLine("Search term: Portal");
-
-            // Console.WriteLine("Results found: " + results.Count);
-
-            // foreach(SteamApp app in results)
-            // {
-                // Console.WriteLine("App ID: " + app.AppId + " | Name: " + app.Name);
-            // }
-
-            // Console.WriteLine("==========================================\n");
+            //    List<SteamApp> results = await steamService.GetSteamGame("Portal");
+            //
+            //     //Display the search results
+            //    Console.WriteLine("\n========== STEAM SEARCH RESULTS ==========");
+            //
+            //    Console.WriteLine("Search term: Portal");
+            //
+            //    Console.WriteLine("Results found: " + results.Count);
+            //
+            //    foreach(SteamApp app in results)
+            //    {
+            //        Console.WriteLine("App ID: " + app.AppId + " | Name: " + app.Name);
+            //    }
+            //
+            //    Console.WriteLine("==========================================\n");
 
             // END of Steam Service
+
+            DataRetrieval dataRetrieval = new DataRetrieval();
+
+            await dataRetrieval.DataRetrievalAsync();
+
+            // Testing to see if there is a game with the matching name.
+            List<SteamApp> results = await dataRetrieval.GetSteamGame("Portal");
+
+            // End of Web-Scraper call.
+            List<SteamApp> result = await dataRetrieval.GetSteamGame("ThisGameShouldNotExist12345");
 
         }
 
@@ -141,6 +98,7 @@ namespace SeniorDesignProject
 
         }
 
+        // This is here to detect if the application closes.
         private async void AppHost_FormClosing(object sender, FormClosingEventArgs e)
         {
             if(allowClose)

@@ -199,7 +199,7 @@
       <DependentUpon>MainScreen.cs</DependentUpon>
     </Compile>
     <Compile Include="monitor.cs" />
-    <Compile Include="PlaywrightScrapercs.cs" />
+    <Compile Include="DataRetrieval.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="RawGame.cs" />

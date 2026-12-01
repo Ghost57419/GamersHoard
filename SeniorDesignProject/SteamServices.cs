@@ -36,7 +36,7 @@ public class SteamService
 
 	// This delay waits after downloading a batch of 50 applications 
 	// starting on the next batch.
-	private readonly TimeSpan BatchInterval = TimeSpan.FromMinutes(20);
+	private readonly TimeSpan BatchInterval = TimeSpan.FromMinutes(10);
 
 	private CancellationTokenSource updaterCancellation;
 	private Task updaterTask;
