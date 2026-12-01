@@ -329,8 +329,8 @@ namespace SeniorDesignProject
                 return gamesInstances;
             }
             
-            
-            string rawgAPIkey = "";
+            // RAWG API key here.
+            string rawgAPIkey = "f3fe4b846f884541acd648c4ec5c5724";
             RawgService rawgService = new RawgService(rawgAPIkey);
 
             try

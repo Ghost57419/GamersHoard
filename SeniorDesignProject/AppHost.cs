@@ -98,31 +98,31 @@ namespace SeniorDesignProject
 
             // Start of Steam Service. Keep partially running for base list of games. 
 
-            string steamAPIkey = "FFD6CDF82914056731409CE473D539F4";
+            // string steamAPIkey = "FFD6CDF82914056731409CE473D539F4";
 
-            steamService = new SteamService(steamAPIkey);
+            // steamService = new SteamService(steamAPIkey);
+             
+            // Start the background updater.
+            // await steamService.StartBackgroundCatalogueUpdaterAsync();
 
-            //Start the background updater.
-            await steamService.StartBackgroundCatalogueUpdaterAsync();
-
-            Console.WriteLine("Steam background updater started.");
+            // Console.WriteLine("Steam background updater started.");
 
             // Test of Steam Search functionality.
-            List<SteamApp> results = await steamService.GetSteamGame("Portal");
+            // List<SteamApp> results = await steamService.GetSteamGame("Portal");
 
             // Display the search results
-            Console.WriteLine("\n========== STEAM SEARCH RESULTS ==========");
+            // Console.WriteLine("\n========== STEAM SEARCH RESULTS ==========");
 
-            Console.WriteLine("Search term: Portal");
+            // Console.WriteLine("Search term: Portal");
 
-            Console.WriteLine("Results found: " + results.Count);
+            // Console.WriteLine("Results found: " + results.Count);
 
-            foreach(SteamApp app in results)
-            {
-                Console.WriteLine("App ID: " + app.AppId + " | Name: " + app.Name);
-            }
+            // foreach(SteamApp app in results)
+            // {
+                // Console.WriteLine("App ID: " + app.AppId + " | Name: " + app.Name);
+            // }
 
-            Console.WriteLine("==========================================\n");
+            // Console.WriteLine("==========================================\n");
 
             // END of Steam Service
 
