@@ -330,7 +330,7 @@ namespace SeniorDesignProject
             }
             
             
-            string rawgAPIkey = "f3fe4b846f884541acd648c4ec5c5724";
+            string rawgAPIkey = "";
             RawgService rawgService = new RawgService(rawgAPIkey);
 
             try
