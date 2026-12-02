@@ -13,8 +13,6 @@ namespace SeniorDesignProject
 {
     public class AppHost : Form
     {
-        public SteamApp steamApplication; // Might could delete this one
-        public List<SteamApp> steamApps = new List<SteamApp>();
         public List<GameStopData> products = new List<GameStopData>();
 
         private DataRetrieval dataRetrieval;
@@ -45,44 +43,14 @@ namespace SeniorDesignProject
         private async void AppHost_Load(object sender, EventArgs e)
         {
 
-            // Start of Steam Service. Keep partially running for base list of games. 
-
-            //    string steamAPIkey = "FFD6CDF82914056731409CE473D539F4";
-            //
-            //    steamService = new SteamService(steamAPIkey);
-            //     
-            //    // Start the background updater.
-            //    await steamService.StartBackgroundCatalogueUpdaterAsync();
-            //
-            //    Console.WriteLine("Steam background updater started.");
-
-            // Test of Steam Search functionality.
-            //    List<SteamApp> results = await steamService.GetSteamGame("Portal");
-            //
-            //     //Display the search results
-            //    Console.WriteLine("\n========== STEAM SEARCH RESULTS ==========");
-            //
-            //    Console.WriteLine("Search term: Portal");
-            //
-            //    Console.WriteLine("Results found: " + results.Count);
-            //
-            //    foreach(SteamApp app in results)
-            //    {
-            //        Console.WriteLine("App ID: " + app.AppId + " | Name: " + app.Name);
-            //    }
-            //
-            //    Console.WriteLine("==========================================\n");
-
-            // END of Steam Service
 
             dataRetrieval = new DataRetrieval();
 
             retrievalTask = dataRetrieval.DataRetrievalAsync();
 
             // Testing to see if there is a game with the matching name.
-            List<SteamApp> results = await dataRetrieval.GetSteamGame("Portal");
+            List<SteamApp> results = await dataRetrieval.GetSteamGame("Portal 2");
 
-            // End of Web-Scraper call.
             List<SteamApp> result = await dataRetrieval.GetSteamGame("ThisGameShouldNotExist12345");
 
         }

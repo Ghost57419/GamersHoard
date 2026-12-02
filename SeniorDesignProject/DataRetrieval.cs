@@ -89,7 +89,7 @@ namespace SeniorDesignProject
         private const int RequestDelaySeconds = 1;
 
         // Gives a timespan of 10 minutes between batches of JSON downloads.
-        private readonly TimeSpan BatchInterval = TimeSpan.FromMinutes(10);
+        private readonly TimeSpan BatchInterval = TimeSpan.FromMinutes(1);
 
         // Stores the cancellation source used to stop the background updater.
         private CancellationTokenSource updaterCancellation;
@@ -863,8 +863,24 @@ namespace SeniorDesignProject
                         ) >= 0)
                     .ToList();
 
+                // Create a list to hold the games that are missing their JSON files.
+                List<SteamApp> missingApps = new List<SteamApp>();
+
+                // Check each matching application for an exsisting JSON file.
+                foreach(SteamApp app in matchingApps )
+                {
+                    // Searching the files.
+                    string filePath = Path.Combine(steamDataDirectory, app.AppId + ".json");
+
+                    // If the file doesn't exist already then 
+                    if (!File.Exists(filePath))
+                    {
+                        missingApps.Add(app);
+                    }
+                }
+
                 // Download the detailed JSON for every matching application.
-                await DownloadSteamGames(matchingApps);
+                await DownloadSteamGames(missingApps);
 
                 // Return the matching Steam applications after their downloads finish.
                 return matchingApps;
@@ -1038,12 +1054,18 @@ namespace SeniorDesignProject
             // Steam still has additional data to grab.
             bool steamHasMore = true;
 
+            // Track when the next Steam batch is allowed to begin.
+            // Initialize it to the current time so the first bactch can start without having to wait.
+            DateTime nextSteamBatch = DateTime.Now;
+
             while(steamHasMore || gameStopUrl != null)
             {
                 // Steam retrieval
-                if(steamHasMore)
+                if(steamHasMore && DateTime.Now >= nextSteamBatch)
                 {
+
                     await retrievalGate.WaitAsync();
+
                     try
                     {
                         // Steam still has more games to grab.
@@ -1053,13 +1075,13 @@ namespace SeniorDesignProject
                     {
                         retrievalGate.Release();
                     }
-                    // Waiting 10 minutes before requesting more from Steam.
-                    if(steamHasMore)
-                    {
-                        await Task.Delay(BatchInterval);
-                    }
+                    // Set the next steam batch time.
+                    nextSteamBatch = DateTime.Now.Add(BatchInterval);
+
+                    Console.WriteLine("Next Batch of Steam files in: " + nextSteamBatch);
 
                 }
+
                 // Null in this instace means that there is no next page button.
                 if(gameStopUrl != null)
                 {
@@ -1072,6 +1094,19 @@ namespace SeniorDesignProject
                     finally
                     {
                         retrievalGate.Release();
+                    }
+
+                    // If Playwright is finished, wait for Steam's next batch.
+                    if(gameStopUrl == null && steamHasMore)
+                    {
+                        TimeSpan remaining = nextSteamBatch - DateTime.Now;
+
+                        Console.WriteLine("Time left" + remaining);
+
+                        if(remaining > TimeSpan.Zero)
+                        {
+                            await Task.Delay(remaining);
+                        }
                     }
                     
                 }
