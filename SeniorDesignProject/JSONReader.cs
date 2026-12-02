@@ -1,12 +1,13 @@
-﻿using System;
+﻿using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Runtime;
 using System.Text;
 using System.Threading.Tasks;
-using System.IO;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
-using System.Runtime;
+using System.Xml.Linq;
 
 namespace SeniorDesignProject
 {
@@ -138,5 +139,79 @@ namespace SeniorDesignProject
             return game;
         }
         // TODO: Reading the GameStop JSON files.
+        public GameInstance getGSGame(string Name)
+        {
+            // Defining the path to the file.
+            string filePath = Name + ".json";
+            GameInstance game = null;
+
+            // Look in this directory.
+            string folderPath = Path.Combine(
+            Directory.GetParent(
+                AppDomain.CurrentDomain.BaseDirectory
+                ).Parent.FullName,
+            "GameStopData"
+            );
+
+            // 
+            filePath = Path.Combine(folderPath, filePath);
+
+            // Check if the file exists.
+            if (File.Exists(filePath))
+            {
+                Console.WriteLine(filePath + " exists");
+            }
+            else
+            {
+                Console.WriteLine("File does not exists");
+                return game;
+            }
+
+            // Since the file exists by this point it is safe to read.
+            string jsonData = File.ReadAllText(filePath);
+
+            JObject gameData = JObject.Parse(jsonData);
+
+            JToken data = gameData;
+
+            // Verify that JSON has a GameSName
+            if (data["GameSName"] == null)
+            {
+                return game;
+            }
+
+            // Extract the name of the game
+            string GSname = (string)data["GameSName"];
+
+            // Extract the GameStop Price
+            decimal GSPrice = (decimal)data["GameSPrice"];
+
+            // Separating the Title from the Platform.
+            // Using the last location of " - " in case game titles have hypens.
+            int separatorIndex = GSname.LastIndexOf(" - ");
+
+            // Save the title and platform.
+            string name = GSname.Substring(0, separatorIndex);
+            // plus 3 here for " - "
+            string platform = GSname.Substring(separatorIndex + 3);
+
+            // Print Info for developer
+            Console.WriteLine("Title: " + name);
+            Console.WriteLine("Platform: " + platform);
+
+            // Creating GameInstance
+            game = new GameInstance(
+                name,               
+                GSPrice,
+                null,
+                null,
+                "GameStop",
+                0m,
+                GSPrice,
+                null,
+                null
+                );
+            return game;
+        }
     }
 }
