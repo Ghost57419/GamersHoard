@@ -205,7 +205,6 @@
     <Compile Include="RawGame.cs" />
     <Compile Include="RAWGService.cs" />
     <Compile Include="SteamApp.cs" />
-    <Compile Include="SteamServices.cs" />
     <Compile Include="Theme.cs" />
     <Compile Include="UiData.cs" />
     <EmbeddedResource Include="AppHost.resx">
