@@ -17,7 +17,9 @@ namespace SeniorDesignProject
         public List<SteamApp> steamApps = new List<SteamApp>();
         public List<GameStopData> products = new List<GameStopData>();
 
-        private SteamService steamService;
+        private DataRetrieval dataRetrieval;
+
+        private Task retrievalTask;
 
         // Booleans for the background Steam processes
         private bool allowClose = false;
@@ -73,9 +75,9 @@ namespace SeniorDesignProject
 
             // END of Steam Service
 
-            DataRetrieval dataRetrieval = new DataRetrieval();
+            dataRetrieval = new DataRetrieval();
 
-            await dataRetrieval.DataRetrievalAsync();
+            retrievalTask = dataRetrieval.DataRetrievalAsync();
 
             // Testing to see if there is a game with the matching name.
             List<SteamApp> results = await dataRetrieval.GetSteamGame("Portal");
@@ -108,12 +110,6 @@ namespace SeniorDesignProject
 
             // Prevent the application from closing immediately.
             e.Cancel = true;
-
-            // Stop the Steam background updater.
-            if(steamService != null)
-            {
-                await steamService.StopBackgroundCatalogueUpdaterAsync();
-            }
 
             // Allow the application to close now.
             allowClose = true;

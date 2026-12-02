@@ -137,5 +137,6 @@ namespace SeniorDesignProject
 
             return game;
         }
+        // TODO: Reading the GameStop JSON files.
     }
 }

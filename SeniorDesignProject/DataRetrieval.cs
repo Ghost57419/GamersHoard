@@ -64,6 +64,9 @@ namespace SeniorDesignProject
         // access it at the same time.
         private readonly SemaphoreSlim catalogLock = new SemaphoreSlim(1, 1);
 
+        // This lock is specifically for search results.
+        private readonly SemaphoreSlim retrievalGate = new SemaphoreSlim(1, 1);
+
         // File locations from steam.
         private readonly string steamDataDirectory; // Contains the directory where the steam data is stored.
         private readonly string catalogFilePath; // Contains the file path for the saved Steam application catalog.
@@ -181,7 +184,7 @@ namespace SeniorDesignProject
             // Attempt to Launch Chromium
             try
             {
-                browser = await playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Headless = false }); // Change to True to hide the browser, and change to false to show.
+                browser = await playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Headless = true }); // Change to True to hide the browser, and change to false to show.
             }
             // Catching if Chromium isn't installed and lauch cannot commence.
             catch(PlaywrightException)
@@ -459,7 +462,7 @@ namespace SeniorDesignProject
         // Purpose: This function is used to coordinate the other functions
         // that involve the Playwright scraping functionality.
         // ===============================================================
-        private async Task PlaywrightScraper(string url)
+        private async Task<string> PlaywrightScraper(string url)
         {
             // Create a temporary list of products. This gets thrown out later.
             List<GameStopData> products = new List<GameStopData>();
@@ -474,14 +477,16 @@ namespace SeniorDesignProject
                 // Throwing away the bad data.
                 products = ThrowTrash(products);
 
+                // Turning the data into JSON files.
+                GameStopJSONFactory(products);
+
                 // Retrieve the URL for the next page.
                 string nextURL = await GetNextUrl(page);
 
                 // Saving the next url to a JSON
                 saveNextURL(nextURL);
 
-                // Turning the data into JSON files.
-                GameStopJSONFactory(products);
+                return nextURL;
             }
             finally
             {
@@ -489,6 +494,27 @@ namespace SeniorDesignProject
                 await Disposal(browser);
             }
         }
+    // ===============================================================
+    // Load GameStop Progress
+    // Purpose: To resume progress if the application closes, or if 
+    // the appliction hasn't been executed at least once to start
+    // initial http request to GameStop.
+    // ===============================================================
+    private string LoadGameStopProgress()
+    {
+            // Checking to make sure that the file exists that loads progress.
+            if(File.Exists(gProgressFilePath))
+            {
+                // retrieve the url from the saved JSON file.
+                string url = JsonConvert.DeserializeObject<string>(File.ReadAllText(gProgressFilePath));
+                if (!string.IsNullOrWhiteSpace(url))
+                {
+                    return url;
+                }
+            }
+            // If none of that works out then provide the original link.
+            return "https://www.gamestop.com/video-games";
+    }
 
 // =================================================================
 // END of Playwright Operations
@@ -646,6 +672,12 @@ namespace SeniorDesignProject
                     {
                         hasMoreResults = false;
                     }
+
+                    // Adding a delay to protect against possible 429 message.
+                    if (hasMoreResults)
+                    {
+                        await Task.Delay(TimeSpan.FromMinutes(15));
+                    }
                 }
 
                 // Update the in-memory catalogue.
@@ -668,7 +700,7 @@ namespace SeniorDesignProject
         // Purpose: Saving the app details obtained from the catalogue
         // Downloads and saves an applications JSON file.
         // ================================================================
-        private async Task SaveAppDetails(uint appID, string appName)
+        private async Task SaveAppDetails(uint appID, string appName) // Response status code does not indicate success: 429 (Too Many Requests).
         {
             // URL used to make the request to obtain the JSON information
             string url =
@@ -779,6 +811,27 @@ namespace SeniorDesignProject
         }
 
         // ================================================================
+        // Dowload Steam Games - Helper function for GetSteamGames
+        // Purpose: Set the download process to start for matching results
+        // ================================================================
+        private async Task DownloadSteamGames(List<SteamApp> matchingApps)
+        {
+            foreach(SteamApp app in matchingApps)
+            {
+                // Lets the developer know which game is being downloaded
+                Console.WriteLine("Downloading: " + app.Name);
+                // Calling the JSON file saver.
+                await SaveAppDetails(app.AppId, app.Name);
+
+                // Letting the developer know that the game was successfully downloaded.
+                Console.WriteLine("Successfully saved " + app.AppId + ".json");
+
+                // Using the class variable to ask for 1 second between.
+                await Task.Delay(TimeSpan.FromSeconds(RequestDelaySeconds));
+            }
+        }
+
+        // ================================================================
         // Steam Game Search Section
         // Purpose: Searches the Steam application catalogue for games
         // matching the requested name and retrieves their detailed JSON.
@@ -791,35 +844,36 @@ namespace SeniorDesignProject
                 return new List<SteamApp>();
             }
 
-            // Ensure the Steam catalogue is available before searching.
-            await EnsureCatalogLoaded(ApiKey);
+            // Giving the lock to search
+            await retrievalGate.WaitAsync();
 
-            // Search the catalogue for applications matching the requested name.
-            List<SteamApp> matchingApps = steamApps
-                .Where(app =>
-                    !string.IsNullOrWhiteSpace(app.Name) &&
-                    app.Name.IndexOf(
-                        gameName,
-                        StringComparison.OrdinalIgnoreCase
-                    ) >= 0)
-                .ToList();
-
-            // Download the detailed JSON for every matching application.
-            foreach (SteamApp app in matchingApps)
+            // Instituting the lock with try
+            try
             {
-                // Display the application currently being downloaded.
-                Console.WriteLine("Downloading: " + app.Name);
-                Console.WriteLine("App ID: " + app.AppId);
-                // Downloading the detailed JSON even if a file already exists.
-                // SaveAppDetails overwrites the existing file.
-                await SaveAppDetails(app.AppId, app.Name);
+                // Ensure the Steam catalogue is available before searching.
+                await EnsureCatalogLoaded(ApiKey);
 
-                // Confirmation that the appliction was downloaded.
-                Console.WriteLine("Successfully saved " + app.AppId + ".json");
+                // Search the catalogue for applications matching the requested name.
+                List<SteamApp> matchingApps = steamApps
+                    .Where(app =>
+                        !string.IsNullOrWhiteSpace(app.Name) &&
+                        app.Name.IndexOf(
+                            gameName,
+                            StringComparison.OrdinalIgnoreCase
+                        ) >= 0)
+                    .ToList();
+
+                // Download the detailed JSON for every matching application.
+                await DownloadSteamGames(matchingApps);
+
+                // Return the matching Steam applications after their downloads finish.
+                return matchingApps;
             }
-
-            // Return the matching Steam applications after their downloads finish.
-            return matchingApps;
+            finally
+            {
+                // Releasing lock.
+                retrievalGate.Release();
+            }
         }
 
         // ================================================================
@@ -865,116 +919,40 @@ namespace SeniorDesignProject
         // Purpose: Downloads the detailed JSON information for Steam
         // applications in batches while maintaining the current progress.
         // ================================================================
-        private async Task UpdateCatalogDetails(CancellationToken token)
+        private async Task<bool> UpdateCatalogDetails(CancellationToken token)
         {
-            // Continue downloading while applications remain in the catalogue.
-            while (nextAppIndex < steamApps.Count)
+
+            // Track the number of applications processed in the current batch.
+            int appsProcessed = 0;
+
+            // Continue processing until the batch limit is reached.
+            while (nextAppIndex < steamApps.Count && appsProcessed < BatchSize)
             {
-                // Use a try block to handle errors during the downloading process.
-                try
+                // Check whether the updater has been requested to stop.
+                token.ThrowIfCancellationRequested();
+
+                // Retrieve the current application from the catalogue.
+                SteamApp app = steamApps[nextAppIndex];
+
+                // Download the detailed JSON if it does not already exist.
+                await EnsureAppDetails(app);
+
+                // Move to the next application.
+                nextAppIndex++;
+
+                // Save the current updater position.
+                SaveProgress();
+
+                // Increase the number of applications processed.
+                appsProcessed++;
+
+                // Wait between individual application requests.
+                if (appsProcessed < BatchSize && nextAppIndex < steamApps.Count)
                 {
-                    // Track the number of applications processed in the current batch.
-                    int appsProcessed = 0;
-
-                    // Continue processing until the batch limit is reached.
-                    while (nextAppIndex < steamApps.Count &&
-                           appsProcessed < BatchSize)
-                    {
-                        // Check whether the updater has been requested to stop.
-                        token.ThrowIfCancellationRequested();
-
-                        // Retrieve the current application from the catalogue.
-                        SteamApp app = steamApps[nextAppIndex];
-
-                        // Download the detailed JSON if it does not already exist.
-                        await EnsureAppDetails(app);
-
-                        // Move to the next application.
-                        nextAppIndex++;
-
-                        // Save the current updater position.
-                        SaveProgress();
-
-                        // Increase the number of applications processed.
-                        appsProcessed++;
-
-                        // Wait between individual application requests.
-                        if (appsProcessed < BatchSize &&
-                            nextAppIndex < steamApps.Count)
-                        {
-                            await Task.Delay(
-                                TimeSpan.FromSeconds(RequestDelaySeconds),
-                                token
-                            );
-                        }
-                    }
-
-                    // Display the number of applications processed in the batch.
-                    Console.WriteLine(
-                        "Batch completed. Applications processed: " + appsProcessed
-                    );
-
-                    // Wait before beginning another batch if applications remain.
-                    if (nextAppIndex < steamApps.Count)
-                    {
-                        Console.WriteLine(
-                            "Next batch will begin in " +
-                            BatchInterval.TotalMinutes + " minutes."
-                        );
-
-                        await Task.Delay(BatchInterval, token);
-                    }
-                }
-                // Handle cancellation requests separately from other errors.
-                catch (OperationCanceledException)
-                {
-                    // Pass the cancellation request back to the calling method.
-                    throw;
-                }
-                // Handle unexpected errors during the downloading process.
-                catch (Exception ex)
-                {
-                    // Display the error that occurred.
-                    Console.WriteLine("Steam updater error: " + ex.Message);
-
-                    // Wait before attempting to resume the downloading process.
-                    await Task.Delay(BatchInterval, token);
+                    await Task.Delay(TimeSpan.FromSeconds(RequestDelaySeconds), token);
                 }
             }
-
-            // Inform the developer that all catalogue details have been processed.
-            Console.WriteLine("Steam catalogue downloading completed.");
-        }
-
-        // ================================================================
-        // Start Background Updater Section
-        // Purpose: Initializes and starts the background process responsible
-        // for downloading the detailed Steam application JSON files.
-        // ================================================================
-        private async Task StartBackgroundCatalogueUpdater(string APIkey)
-        {
-            // Ensure the Steam catalogue is available before starting the updater.
-            await EnsureCatalogLoaded(APIkey);
-
-            // Check whether the background updater is already running.
-            if (updaterTask != null && !updaterTask.IsCompleted)
-            {
-                return;
-            }
-
-            // Dispose of the previous cancellation source if one exists.
-            if (updaterCancellation != null)
-            {
-                updaterCancellation.Dispose();
-            }
-
-            // Create a new cancellation source for the updater.
-            updaterCancellation = new CancellationTokenSource();
-
-            // Start the background catalogue detail downloading process.
-            updaterTask = UpdateCatalogDetails(
-                updaterCancellation.Token
-            );
+            return nextAppIndex < steamApps.Count;
         }
 
         // ================================================================
@@ -1025,21 +1003,6 @@ namespace SeniorDesignProject
             }
         }
 
-        // ================================================================
-        // Steam Retrieval Coordinator
-        // Purpose: Coordinates the Steam catalogue and background detail
-        // retrieval operations.
-        // ================================================================
-        private async Task SteamRetrieval(string APIkey)
-        {
-            // Restore the previous position of the background updater.
-            LoadProgress();
-
-            // Start the background catalogue detail downloader.
-            await StartBackgroundCatalogueUpdater(APIkey);
-        }
-
-
         // =================================================================
         // END of SteamAPI Operations
         // =================================================================
@@ -1050,12 +1013,70 @@ namespace SeniorDesignProject
 
         public async Task DataRetrievalAsync()
         {
-            // Coordinated Steam Retrieval.
-            await SteamRetrieval(ApiKey);
             // Coordinated GameStop Retrieval.
-            await PlaywrightScraper("https://www.gamestop.com/video-games");
+            string gameStopUrl = LoadGameStopProgress();
 
-            // TODO: Manage Processes.
+            // Loading any progress that has already been made.
+            LoadProgress();
+
+            // Load the catalogue before beginning retrieval
+            await retrievalGate.WaitAsync();
+
+            // Try block for the locking mechanism.
+            try
+            {
+                // Ensure that the catalog has already loaded in. This ensures that
+                // the intial steam call has started.
+                await EnsureCatalogLoaded(ApiKey);
+            }
+            finally
+            {
+                // Releasing the lock so that operations return to normal.
+                retrievalGate.Release();
+            }
+
+            // Steam still has additional data to grab.
+            bool steamHasMore = true;
+
+            while(steamHasMore || gameStopUrl != null)
+            {
+                // Steam retrieval
+                if(steamHasMore)
+                {
+                    await retrievalGate.WaitAsync();
+                    try
+                    {
+                        // Steam still has more games to grab.
+                        steamHasMore = await UpdateCatalogDetails(CancellationToken.None);
+                    }
+                    finally
+                    {
+                        retrievalGate.Release();
+                    }
+                    // Waiting 10 minutes before requesting more from Steam.
+                    if(steamHasMore)
+                    {
+                        await Task.Delay(BatchInterval);
+                    }
+
+                }
+                // Null in this instace means that there is no next page button.
+                if(gameStopUrl != null)
+                {
+                    await retrievalGate.WaitAsync();
+
+                    try
+                    {
+                        gameStopUrl = await PlaywrightScraper(gameStopUrl);
+                    }
+                    finally
+                    {
+                        retrievalGate.Release();
+                    }
+                    
+                }
+            }
+
         }
 
         // =================================================================
