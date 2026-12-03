@@ -24,6 +24,8 @@ namespace SeniorDesignProject
         // Purpose: Stores important variables used throughout the class.
         // ===============================================================
 
+        private readonly DataIntegration dataIntegration;
+
         /*
          * Class variables required for Playwright operations.
          */
@@ -123,9 +125,6 @@ namespace SeniorDesignProject
 
                 // Awaiting a response from the browser that playwright it going to use. 
                 browser = await playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Headless = true });
-
-                // Informing the developer that Chromium is already installed on this machine for playwright.
-                Console.WriteLine("Chromium is already installed.");
             }
             // A catch block that sees if there is no response from Chromium.
             catch (PlaywrightException)
@@ -672,12 +671,6 @@ namespace SeniorDesignProject
                     {
                         hasMoreResults = false;
                     }
-
-                    // Adding a delay to protect against possible 429 message.
-                    if (hasMoreResults)
-                    {
-                        await Task.Delay(TimeSpan.FromMinutes(15));
-                    }
                 }
 
                 // Update the in-memory catalogue.
@@ -844,10 +837,10 @@ namespace SeniorDesignProject
                 return new List<SteamApp>();
             }
 
-            // Giving the lock to search
+            // Giving the lock to search.
             await retrievalGate.WaitAsync();
 
-            // Instituting the lock with try
+            // Instituting the lock with try.
             try
             {
                 // Ensure the Steam catalogue is available before searching.
@@ -866,13 +859,16 @@ namespace SeniorDesignProject
                 // Create a list to hold the games that are missing their JSON files.
                 List<SteamApp> missingApps = new List<SteamApp>();
 
-                // Check each matching application for an exsisting JSON file.
-                foreach(SteamApp app in matchingApps )
+                // Check each matching application for an existing JSON file.
+                foreach (SteamApp app in matchingApps)
                 {
                     // Searching the files.
-                    string filePath = Path.Combine(steamDataDirectory, app.AppId + ".json");
+                    string filePath = Path.Combine(
+                        steamDataDirectory,
+                        app.AppId + ".json"
+                    );
 
-                    // If the file doesn't exist already then 
+                    // If the file doesn't exist already then.
                     if (!File.Exists(filePath))
                     {
                         missingApps.Add(app);
@@ -881,6 +877,9 @@ namespace SeniorDesignProject
 
                 // Download the detailed JSON for every matching application.
                 await DownloadSteamGames(missingApps);
+
+                // Integrate any new or modified source files.
+                await dataIntegration.UpdateGameDataAsync();
 
                 // Return the matching Steam applications after their downloads finish.
                 return matchingApps;
@@ -1043,13 +1042,19 @@ namespace SeniorDesignProject
             {
                 // Ensure that the catalog has already loaded in. This ensures that
                 // the intial steam call has started.
+                Console.WriteLine("DataRetrieval started");
+
                 await EnsureCatalogLoaded(ApiKey);
+
+                Console.WriteLine("Steam catalog loaded.");
+                Console.WriteLine("Beginning Steam retrieval");
             }
             finally
             {
                 // Releasing the lock so that operations return to normal.
                 retrievalGate.Release();
             }
+
 
             // Steam still has additional data to grab.
             bool steamHasMore = true;
@@ -1075,10 +1080,12 @@ namespace SeniorDesignProject
                     {
                         retrievalGate.Release();
                     }
+
+                    // Integrate the newly retrieved Steam files.
+                    await dataIntegration.UpdateGameDataAsync();
+
                     // Set the next steam batch time.
                     nextSteamBatch = DateTime.Now.Add(BatchInterval);
-
-                    Console.WriteLine("Next Batch of Steam files in: " + nextSteamBatch);
 
                 }
 
@@ -1096,12 +1103,13 @@ namespace SeniorDesignProject
                         retrievalGate.Release();
                     }
 
+                    // Integrate the newly retrieved GameStop files.
+                    await dataIntegration.UpdateGameDataAsync();
+
                     // If Playwright is finished, wait for Steam's next batch.
                     if(gameStopUrl == null && steamHasMore)
                     {
                         TimeSpan remaining = nextSteamBatch - DateTime.Now;
-
-                        Console.WriteLine("Time left" + remaining);
 
                         if(remaining > TimeSpan.Zero)
                         {
@@ -1118,8 +1126,11 @@ namespace SeniorDesignProject
         // Constructor
         // =================================================================
 
-        public DataRetrieval()
+        public DataRetrieval(DataIntegration dataIntegration)
         {
+            // Assign the DataIntegration instance.
+            this.dataIntegration = dataIntegration ?? throw new ArgumentNullException(nameof(dataIntegration));
+
             // =================================================================
             // Steam Defintions
             // =================================================================

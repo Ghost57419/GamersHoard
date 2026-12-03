@@ -5,6 +5,7 @@ using System.Linq;
 using System.Windows.Forms;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using System.Drawing.Text;
 namespace SeniorDesignProject
 {
 
@@ -33,8 +34,18 @@ namespace SeniorDesignProject
 
         private monitor monitorObject = new monitor();
         private AppHost host;
-        public MainScreenPreset()
+
+        // Shared intance of the data integration.
+        private DataIntegration dataIntegration;
+        private JSONReader jsonReader;
+
+        // Defualt constructor for the Visual Studio designer 
+        public MainScreenPreset(DataIntegration dataIntegration)
         {
+            // Stuff needed to integrate shared data.
+            this.dataIntegration = dataIntegration ?? throw new ArgumentNullException(nameof(dataIntegration));
+            jsonReader = new JSONReader(this.dataIntegration);
+
             InitializeComponent();
 
             ApplyLayout();
@@ -54,7 +65,8 @@ namespace SeniorDesignProject
             RefreshLibraries();
             LoadGames(null);
 
-            host = (AppHost)FindForm();
+        //    host = (AppHost)FindForm();
+            
         }
 
         private void ApplyLayout()
@@ -245,24 +257,79 @@ namespace SeniorDesignProject
 
                     if (!string.IsNullOrWhiteSpace(search))
                     {
-                        List<GameInstance> gameList =
+                        try
+                        {
+                            // Retrieve the AppHost.
+                            host = FindForm() as AppHost;
+
+                            if(host == null)
+                            {
+                                Console.WriteLine("Could not find AppHost!");
+                                return;
+                            }
+
+                            // Search Steam and download missing game details
+                            await host.dataRetrieval.GetSteamGame(search);
+
+                            // Search RAWG and save the detailed game JSON files.
                             await RawgFindGame(search);
 
-                        foreach (GameInstance gameObject in gameList)
-                        {
-                            GameData temp = new GameData
+                            // Integrate the available source files.
+                            await dataIntegration.UpdateGameDataAsync();
+
+                            // Retrieve the permanent GameIDs mathcing the search.
+                            List<int> gameIDs = dataIntegration.SearchCatalog(search);
+
+                            // Read each integrated game using its permanent GameID
+                            foreach(int gameID in gameIDs)
                             {
-                                Name = gameObject.Name,
-                                Store = gameObject.BestStore,
-                                Price = gameObject.CurrentPrice,
-                                Description = gameObject.Description,
-                                CoverPath = gameObject.Image
-                            };
+                                GameInstance gameObject = jsonReader.GetGame(gameID);
 
-                            UiData.Catalog.Add(temp);
+                                // Skip games that could not be loaded
+                                if(gameObject == null)
+                                {
+                                    continue;
+                                }
+
+                                // Convert the GameInstance into GameData for the UI.
+                                GameData temp = new GameData
+                                {
+                                    Name = gameObject.Name,
+                                    Store = gameObject.BestStore,
+                                    Price = gameObject.CurrentPrice,
+                                    Description = gameObject.Description,
+                                    CoverPath = gameObject.Image
+                                };
+
+                                // Check to see if the game is already in UI catalog
+                                GameData existingGame = UiData.Catalog.FirstOrDefault(
+                                    game => string.Equals(
+                                        game.Name, 
+                                        temp.Name, 
+                                        StringComparison.OrdinalIgnoreCase
+                                        )
+                                    );
+                                // Add a new game or update the existing entry
+                                if(existingGame == null)
+                                {
+                                    UiData.Catalog.Add(temp);
+                                }
+                                else
+                                {
+                                    existingGame.Store = temp.Store;
+                                    existingGame.Price = temp.Price;
+                                    existingGame.Description = temp.Description;
+                                    existingGame.CoverPath = temp.CoverPath;
+                                }
+                            }
+
+                            // Refresh the displayed games.
+                            LoadGames(null);
                         }
-
-                        LoadGames(null);
+                        catch(Exception ex)
+                        {
+                            Console.WriteLine("Game search error: " + ex.Message);
+                        }
                     }
                 }
             };
@@ -295,96 +362,60 @@ namespace SeniorDesignProject
             };
         }
 
-        private string NormalizeGameName(string name)
+        private async Task<List<RawGame>> RawgFindGame(string gameName)
         {
-            if (string.IsNullOrWhiteSpace(name))
-                return "";
+            // Create a list to hold the RAWG search results.
+            List<RawGame> games = new List<RawGame>();
 
-            // Remove the platform suffix after the final hyphen
-            int separatorIndex = name.LastIndexOf('-');
-
-            if (separatorIndex >= 0)
-                name = name.Substring(0, separatorIndex);
-
-            // Normalize whitespace
-            name = name.Trim();
-            name = System.Text.RegularExpressions.Regex.Replace(name, @"\s+", " ");
-
-            return name;
-        }
-
-        private async Task<List<GameInstance>> RawgFindGame(string gameName)
-        {
-            List<GameInstance> gamesInstances = new List<GameInstance>();
-            host = FindForm() as AppHost;
-            if (host == null)
+            // Check whether the search input is empty.
+            if (string.IsNullOrWhiteSpace(gameName))
             {
-                Console.WriteLine("Could not find AppHost!");
-                return gamesInstances;
+                return games;
             }
 
-            if (host.products == null || host.products.Count == 0)
-            {
-                Console.WriteLine("GameStop products have not been loaded!");
-                return gamesInstances;
-            }
-            
             // RAWG API key here.
-            string rawgAPIkey = "f3fe4b846f884541acd648c4ec5c5724";
+            string rawgAPIkey = "YOUR_RAWG_API_KEY";
+
+            // Create the RAWG service.
             RawgService rawgService = new RawgService(rawgAPIkey);
 
             try
             {
-                List<RawGame> games =
-                    await rawgService.SearchGamesAsync(gameName); // Replace this with the user input in string argument. 
+                // Search RAWG using the requested game name.
+                games = await rawgService.SearchGamesAsync(gameName);
 
-                // Display the search results
-                foreach (RawGame Rgame in games)
+                // Check whether any games were returned.
+                if (games.Count == 0)
                 {
-                    Console.WriteLine("RAWG ID" + Rgame.ID);
-                    Console.WriteLine("Game Name: " + Rgame.Name);
-                    Console.WriteLine("Release Date: " + Rgame.Released);
-                    Console.WriteLine("Rating: " + Rgame.Rating);
+                    Console.WriteLine("No RAWG games were found.");
+                    return games;
+                }
+
+                // Retrieve and save the detailed JSON for each search result.
+                foreach (RawGame game in games)
+                {
+                    Console.WriteLine("RAWG ID: " + game.ID);
+                    Console.WriteLine("Game Name: " + game.Name);
+                    Console.WriteLine("Release Date: " + game.Released);
+                    Console.WriteLine("Rating: " + game.Rating);
                     Console.WriteLine("-----------------------------");
-                    host = (AppHost)FindForm();
-                    decimal price = 0.0m;
-                    Console.WriteLine("Attempted Gamestop retrieval: " + gameName + " : " + Rgame.Name);
 
-                    string rawgName = NormalizeGameName(Rgame.Name);
-
-                    foreach (GameStopData product in host.products)
+                    try
                     {
-                        string gameStopName = NormalizeGameName(product.GameSName);
+                        // Save the complete RAWG JSON using its RAWG ID.
+                        await rawgService.SaveGameDetailsAsync(game.ID);
 
-                        Console.WriteLine($"GameStop: [{gameStopName}] Length: {gameStopName.Length}");
-                        Console.WriteLine($"RAWG:     [{rawgName}] Length: {rawgName.Length}");
-                        Console.WriteLine("-----------------------------");
+                        Console.WriteLine(
+                            "Saved RAWG JSON for: " + game.Name
+                        );
                     }
-
-                    GameStopData match = host.products.FirstOrDefault(p => string.Equals(NormalizeGameName(p.GameSName), NormalizeGameName(Rgame.Name), StringComparison.OrdinalIgnoreCase));
-
-                    if (match != null)
+                    catch (Exception ex)
                     {
-                        Console.WriteLine("GameStop match found: " + match.GameSName);
-                        price = match.GameSPrice;
+                        Console.WriteLine(
+                            "Unable to save RAWG game " +
+                            game.Name + ": " + ex.Message
+                        );
                     }
-                    Console.WriteLine(price.ToString());
-                    GameInstance gameObject = new GameInstance(Rgame.Name, price, null, Rgame.BackgroundImage, null, price, price, null, null);
-
-                    host = (AppHost)FindForm();
-
-                    gamesInstances.Add(gameObject);
-                }
-                // Retrieve and save the first matching game's JSON
-                if (games.Count > 0)
-                {
-                    await rawgService.SaveGameDetailsAsync(games[0].ID); // This is calling the specific game in the search field.
-
-                    Console.WriteLine("Game JSON saved successfully!");
-                }
-                else
-                {
-                    Console.WriteLine("No games were found.");
                 }
             }
             catch (Exception ex)
@@ -392,7 +423,7 @@ namespace SeniorDesignProject
                 Console.WriteLine("RAWG API Error: " + ex.Message);
             }
 
-            return gamesInstances;
+            return games;
         }
 
         private static string SearchText(TextBox box, string placeholder)

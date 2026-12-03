@@ -15,12 +15,13 @@ namespace SeniorDesignProject
     {
         public List<GameStopData> products = new List<GameStopData>();
 
-        private DataRetrieval dataRetrieval;
+        private DataIntegration dataIntegration;
+
+        public DataIntegration SharedDataIntegration => dataIntegration;
+
+        public DataRetrieval dataRetrieval;
 
         private Task retrievalTask;
-
-        // Booleans for the background Steam processes
-        private bool allowClose = false;
 
         public AppHost()
         {
@@ -30,12 +31,14 @@ namespace SeniorDesignProject
             MinimumSize = new Size(500, 300);
             BackColor = Theme.BgApp;
 
+            // Creating a shared DataIntegration instance.
+            dataIntegration = new DataIntegration();
+
             // First screen shown. Navigation code swaps this out via FindForm().
-            var home = new MainScreenPreset();
+            var home = new MainScreenPreset(dataIntegration);
             home.Dock = DockStyle.Fill;
             Controls.Add(home);
             Load += AppHost_Load;
-            FormClosing += AppHost_FormClosing;
 
 
         }
@@ -44,14 +47,9 @@ namespace SeniorDesignProject
         {
 
 
-            dataRetrieval = new DataRetrieval();
+            dataRetrieval = new DataRetrieval(dataIntegration);
 
             retrievalTask = dataRetrieval.DataRetrievalAsync();
-
-            // Testing to see if there is a game with the matching name.
-            List<SteamApp> results = await dataRetrieval.GetSteamGame("Portal 2");
-
-            List<SteamApp> result = await dataRetrieval.GetSteamGame("ThisGameShouldNotExist12345");
 
         }
 
@@ -68,21 +66,6 @@ namespace SeniorDesignProject
 
         }
 
-        // This is here to detect if the application closes.
-        private async void AppHost_FormClosing(object sender, FormClosingEventArgs e)
-        {
-            if(allowClose)
-            {
-                return;
-            }
-
-            // Prevent the application from closing immediately.
-            e.Cancel = true;
-
-            // Allow the application to close now.
-            allowClose = true;
-            Close();
-        }
 
         private void AppHost_Load_1(object sender, EventArgs e)
         {

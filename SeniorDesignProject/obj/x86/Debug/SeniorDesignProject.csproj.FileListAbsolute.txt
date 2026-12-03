@@ -374,7 +374,6 @@ C:\Dev\GamersHoard\SeniorDesignProject\obj\x86\Debug\SeniorDesignProject.databas
 C:\Dev\GamersHoard\SeniorDesignProject\obj\x86\Debug\SeniorDesignProject.gamePanel.resources
 C:\Dev\GamersHoard\SeniorDesignProject\obj\x86\Debug\SeniorDesignProject.GameSearch.resources
 C:\Dev\GamersHoard\SeniorDesignProject\obj\x86\Debug\SeniorDesignProject.MainScreenPreset.resources
-C:\Dev\GamersHoard\SeniorDesignProject\obj\x86\Debug\SeniorDesignProject.MainScreen.resources
 C:\Dev\GamersHoard\SeniorDesignProject\obj\x86\Debug\SeniorDesignProject.Properties.Resources.resources
 C:\Dev\GamersHoard\SeniorDesignProject\obj\x86\Debug\SeniorDesignProject.csproj.GenerateResource.cache
 C:\Dev\GamersHoard\SeniorDesignProject\obj\x86\Debug\SeniorDesignProject.csproj.CoreCompileInputs.cache
