@@ -152,6 +152,11 @@ namespace SeniorDesignProject
             title.Text = game.Name;
             genre.Text = game.Store + " - " + game.Price.ToString("C");
 
+            genre.Text = game.Price > 0
+                ? (string.IsNullOrEmpty(game.Store) ? "" : game.Store + " - ") + game.Price.ToString("C")
+                : "No price listed";
+
+
             Image art = ImageLoader.TryLoad(game.CoverPath);
             if (art != null)
             {

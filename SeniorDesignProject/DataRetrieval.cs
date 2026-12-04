@@ -854,6 +854,10 @@ namespace SeniorDesignProject
                             gameName,
                             StringComparison.OrdinalIgnoreCase
                         ) >= 0)
+
+                    .OrderBy(app => app.Name.StartsWith(gameName, StringComparison.OrdinalIgnoreCase) ? 0 : 1)
+                    .ThenBy(app => app.Name.Length) // Order by name length so most relevant search first
+                    .Take(20) // Limit to 20 searches so it doesn't take forever
                     .ToList();
 
                 // Create a list to hold the games that are missing their JSON files.

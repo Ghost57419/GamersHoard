@@ -39,6 +39,9 @@ namespace SeniorDesignProject
         private DataIntegration dataIntegration;
         private JSONReader jsonReader;
 
+        // used for online searching
+        private bool _searching;
+
         // Defualt constructor for the Visual Studio designer 
         public MainScreenPreset(DataIntegration dataIntegration)
         {
@@ -213,7 +216,6 @@ namespace SeniorDesignProject
             Theme.StyleTextBox(serRec);
         }
 
-
         private void ScaleUi()
         {
             // Avoids scaling for absurdly small sizes
@@ -246,93 +248,188 @@ namespace SeniorDesignProject
             // Keep placeholder functionality
             SetupPlaceholder(serRec, RecPlaceholder, () => { });
 
-            // Only search when Enter is pressed
+            // Only search online when Enter is pressed
             serRec.KeyDown += async (s, e) =>
             {
-                if (e.KeyCode == Keys.Enter)
+                if (e.KeyCode == Keys.Enter) return;
+                e.SuppressKeyPress = true;
+
+                string search = SearchText(serRec, RecPlaceholder);
+
+                // filter out already loaded games from short searches
+                if (search.Length < 3)
                 {
-                    e.SuppressKeyPress = true;
+                    RenderGames(); 
+                    return;
+                }
 
-                    string search = SearchText(serRec, RecPlaceholder);
+                await SearchOnlineAsync(search);
 
-                    if (!string.IsNullOrWhiteSpace(search))
+                //{
+                //    e.SuppressKeyPress = true;
+
+                //    string search = SearchText(serRec, RecPlaceholder);
+
+                //    if (!string.IsNullOrWhiteSpace(search))
+                //    {
+                //        try
+                //        {
+                //            // Retrieve the AppHost.
+                //            host = FindForm() as AppHost;
+
+                //            if(host == null)
+                //            {
+                //                Console.WriteLine("Could not find AppHost!");
+                //                return;
+                //            }
+
+                //            // Search Steam and download missing game details
+                //            await host.dataRetrieval.GetSteamGame(search);
+
+                //            // Search RAWG and save the detailed game JSON files.
+                //            await RawgFindGame(search);
+
+                //            // Integrate the available source files.
+                //            await dataIntegration.UpdateGameDataAsync();
+
+                //            // Retrieve the permanent GameIDs mathcing the search.
+                //            List<int> gameIDs = dataIntegration.SearchCatalog(search);
+
+                //            // Read each integrated game using its permanent GameID
+                //            foreach(int gameID in gameIDs)
+                //            {
+                //                GameInstance gameObject = jsonReader.GetGame(gameID);
+
+                //                // Skip games that could not be loaded
+                //                if(gameObject == null)
+                //                {
+                //                    continue;
+                //                }
+
+                //                // Convert the GameInstance into GameData for the UI.
+                //                GameData temp = new GameData
+                //                {
+                //                    Name = gameObject.Name,
+                //                    Store = gameObject.BestStore,
+                //                    Price = gameObject.CurrentPrice,
+                //                    Description = gameObject.Description,
+                //                    CoverPath = gameObject.Image
+                //                };
+
+                //                // Check to see if the game is already in UI catalog
+                //                GameData existingGame = UiData.Catalog.FirstOrDefault(
+                //                    game => string.Equals(
+                //                        game.Name, 
+                //                        temp.Name, 
+                //                        StringComparison.OrdinalIgnoreCase
+                //                        )
+                //                    );
+                //                // Add a new game or update the existing entry
+                //                if(existingGame == null)
+                //                {
+                //                    UiData.Catalog.Add(temp);
+                //                }
+                //                else
+                //                {
+                //                    existingGame.Store = temp.Store;
+                //                    existingGame.Price = temp.Price;
+                //                    existingGame.Description = temp.Description;
+                //                    existingGame.CoverPath = temp.CoverPath;
+                //                }
+                //            }
+
+                //            // Refresh the displayed games.
+                //            LoadGames(null);
+                //        }
+                //        catch(Exception ex)
+                //        {
+                //            Console.WriteLine("Game search error: " + ex.Message);
+                //        }
+                //    }
+                //}
+            };
+        }
+
+        private async Task SearchOnlineAsync(string search)
+        {
+            if (_searching) return; // While search running, ignore enter presses
+            _searching = true;
+
+            try
+            {
+                AppHost app = FindForm() as AppHost;
+                if (app == null || dataIntegration == null) return;
+
+                // Network downloads (await without freezing main window)
+                await app.dataRetrieval.GetSteamGame(search);
+                await RawgFindGame(search);
+
+                // Merge files and read on background thread
+                await Task.Run(async () => { await dataIntegration.UpdateGameDataAsync(); });
+                List<GameData> found = await Task.Run(() => ReadMatches(search));
+
+                if (IsDisposed) return;
+
+                // Add new games/refresh already displayed
+                foreach (GameData temp in found)
+                {
+                    GameData existing = UiData.Catalog.FirstOrDefault(c =>
+                        string.Equals(c.Name, temp.Name, StringComparison.OrdinalIgnoreCase));
+
+                    if (existing != null)
                     {
-                        try
-                        {
-                            // Retrieve the AppHost.
-                            host = FindForm() as AppHost;
-
-                            if(host == null)
-                            {
-                                Console.WriteLine("Could not find AppHost!");
-                                return;
-                            }
-
-                            // Search Steam and download missing game details
-                            await host.dataRetrieval.GetSteamGame(search);
-
-                            // Search RAWG and save the detailed game JSON files.
-                            await RawgFindGame(search);
-
-                            // Integrate the available source files.
-                            await dataIntegration.UpdateGameDataAsync();
-
-                            // Retrieve the permanent GameIDs mathcing the search.
-                            List<int> gameIDs = dataIntegration.SearchCatalog(search);
-
-                            // Read each integrated game using its permanent GameID
-                            foreach(int gameID in gameIDs)
-                            {
-                                GameInstance gameObject = jsonReader.GetGame(gameID);
-
-                                // Skip games that could not be loaded
-                                if(gameObject == null)
-                                {
-                                    continue;
-                                }
-
-                                // Convert the GameInstance into GameData for the UI.
-                                GameData temp = new GameData
-                                {
-                                    Name = gameObject.Name,
-                                    Store = gameObject.BestStore,
-                                    Price = gameObject.CurrentPrice,
-                                    Description = gameObject.Description,
-                                    CoverPath = gameObject.Image
-                                };
-
-                                // Check to see if the game is already in UI catalog
-                                GameData existingGame = UiData.Catalog.FirstOrDefault(
-                                    game => string.Equals(
-                                        game.Name, 
-                                        temp.Name, 
-                                        StringComparison.OrdinalIgnoreCase
-                                        )
-                                    );
-                                // Add a new game or update the existing entry
-                                if(existingGame == null)
-                                {
-                                    UiData.Catalog.Add(temp);
-                                }
-                                else
-                                {
-                                    existingGame.Store = temp.Store;
-                                    existingGame.Price = temp.Price;
-                                    existingGame.Description = temp.Description;
-                                    existingGame.CoverPath = temp.CoverPath;
-                                }
-                            }
-
-                            // Refresh the displayed games.
-                            LoadGames(null);
-                        }
-                        catch(Exception ex)
-                        {
-                            Console.WriteLine("Game search error: " + ex.Message);
-                        }
+                        UiData.Catalog.Add(temp);
+                    }
+                    else
+                    {
+                        existing.Store = temp.Store;
+                        existing.Price = temp.Price;
+                        existing.Description = temp.Description;
+                        existing.CoverPath = temp.CoverPath;
+                        existing.ScreenshotPaths = temp.ScreenshotPaths;
                     }
                 }
-            };
+
+                _activeLibrary = null;
+                RefreshLibraries();
+                LoadGames(null);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Game search error: " + ex.Message);
+            }
+            finally
+            {
+                _searching = false;
+            }
+        }
+
+        // Read files for games matching search
+        private List<GameData> ReadMatches(string search)
+        {
+            List<GameData> result = new List<GameData>();
+
+            foreach (int gameID in dataIntegration.SearchCatalog(search).Take(60))
+            {
+                GameInstance g = jsonReader.GetGame(gameID);
+                if (g != null) continue;
+
+                GameData d = new GameData
+                {
+                    Name = g.Name,
+                    Store = g.BestStore,
+                    Price = g.CurrentPrice,
+                    Description = System.Net.WebUtility.HtmlDecode(g.Description ?? ""),
+                    CoverPath = g.Image
+                };
+
+                // Used for screenshots on game details page
+                if (!string.IsNullorWhiteSpace(g.Screenshot)) d.ScreenshotPaths.Add(g.Screenshot);
+
+               result.Add(d);
+            }
+
+            return result;
         }
 
         private void SetupPlaceholder(TextBox box, string placeholder, Action onChange)
