@@ -85,7 +85,7 @@ namespace SeniorDesignProject
         private int nextAppIndex = 0;
 
         // The amount of JSON files that are saved in the current batch.
-        private const int BatchSize = 50;
+        private const int BatchSize = 25;
 
         // Requesting a 1 second delay between json downloads.
         private const int RequestDelaySeconds = 1;
@@ -820,7 +820,7 @@ namespace SeniorDesignProject
                 Console.WriteLine("Successfully saved " + app.AppId + ".json");
 
                 // Using the class variable to ask for 1 second between.
-                await Task.Delay(TimeSpan.FromSeconds(RequestDelaySeconds));
+                // await Task.Delay(TimeSpan.FromSeconds(RequestDelaySeconds));
             }
         }
 
@@ -962,10 +962,10 @@ namespace SeniorDesignProject
                 appsProcessed++;
 
                 // Wait between individual application requests.
-                if (appsProcessed < BatchSize && nextAppIndex < steamApps.Count)
-                {
-                    await Task.Delay(TimeSpan.FromSeconds(RequestDelaySeconds), token);
-                }
+                // if (appsProcessed < BatchSize && nextAppIndex < steamApps.Count)
+                // {
+                //    await Task.Delay(TimeSpan.FromSeconds(RequestDelaySeconds), token);
+                // }
             }
             return nextAppIndex < steamApps.Count;
         }
