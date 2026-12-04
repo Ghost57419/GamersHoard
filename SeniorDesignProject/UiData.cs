@@ -1,12 +1,14 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Drawing;
+using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using static System.Net.WebRequestMethods;
 
 // Gathers all relevant game information needed for the UI
 
@@ -50,25 +52,87 @@ namespace SeniorDesignProject
     internal class LibraryData
     {
         public string Name { get; set; }
+        public int index;
         public List<GameData> Games { get; set; }
-
-        public LibraryData(string name)
+        public List<GameInstance> instances;
+        private DatabaseTool db;
+        public monitor objectMon;
+        public LibraryData(string name, ref monitor monitorObject, int indexCount)
         {
+            objectMon = monitorObject;
             Name = name;
+            db = monitorObject.getOrCreateDatabase(name);
+            index = indexCount;
+            monitorObject.addDatabase(db, name);
             Games = new List<GameData>();
+
+            instances = new List<GameInstance>();
+            instances = db.getAllGames();
+
+
+            // This will not happen if there is no data currently in the database
+            if (instances.Count > 0)
+            {
+                foreach (GameInstance game in instances)
+                {
+                    GameData temp = new GameData();
+                    temp.Name = game.Name;
+                    temp.Store = game.BestStore;
+                    temp.Price = game.CurrentPrice;
+                    temp.Description = game.Description;
+                    temp.CoverPath = game.Image;
+
+                    Games.Add(temp);
+                }
+            }
+        }
+
+        public void addData(GameData game)
+        {
+            if (game == null)
+                return;
+
+            if (Games.Contains(game))
+                return;
+
+
+            GameInstance gameObject = new GameInstance(
+                game.Name,
+                game.Price,
+                game.Description,
+                game.CoverPath,
+                game.Store,
+                game.Price,
+                game.Price,
+                game.CoverPath,
+                game.CoverPath
+                );
+
+            db.addEntry(gameObject);
+            Games.Add(game);
+        }
+
+        public void Delete()
+        {
+            db.deleteDatabase();
+            Games.Clear();
+            instances.Clear();
         }
     }
 
     // Keep user library in memory while program runs
     internal static class UiData
     {
+        public static monitor monitorObject = new monitor();
         public static readonly List<LibraryData> Libraries = new List<LibraryData>();
         public static readonly List<GameData> Catalog = new List<GameData>();
+        public static int indexCounter = 2;
+        
 
         static UiData()
         {
-            LibraryData favorites = new LibraryData("Favorites");
-            LibraryData wishlist = new LibraryData("Wishlist");
+            //LibraryData favorites = new LibraryData("Favorites", monitorObject, 0);
+            //LibraryData wishlist = new LibraryData("Wishlist", monitorObject, 1);
 
             // Premade favorite games and stuff for testing
 
@@ -77,7 +141,8 @@ namespace SeniorDesignProject
                 Name = "Deus Ex (2000)",
                 Store = "Steam",
                 Price = 4.99m,
-                Description = "Really good game"
+                Description = "Really good game",
+                CoverPath = "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/10/header.jpg?t=1745368572"
             };
 
             GameData gta = new GameData
@@ -101,14 +166,34 @@ namespace SeniorDesignProject
             Catalog.Add(gta);
             Catalog.Add(yoMama);
 
-            // Adding games to libraries
-            favorites.Games.Add(deusEx);
-            favorites.Games.Add (gta);
-            wishlist.Games.Add(yoMama);
+            //// Adding games to libraries
+            //favorites.addData(deusEx, monitorObject);
+            //favorites.addData(gta, monitorObject);
+            //wishlist.addData(yoMama, monitorObject);
 
-            // Adding libraries to library list
-            Libraries.Add(favorites);
-            Libraries.Add(wishlist);
+            // Check monitor for any additional databases
+            for (int i = 0; i < monitorObject.databases.Count; i++)
+            {
+                LibraryData libraryInstance = new LibraryData(monitorObject.databaseNames[i], ref monitorObject, indexCounter);
+
+                // This will not happen if there is no data currently in the database
+                if (libraryInstance.instances.Count > 0)
+                {
+                    foreach (GameInstance game in libraryInstance.instances)
+                    {
+                        GameData temp = new GameData();
+                        temp.Name = game.Name;
+                        temp.Store = game.BestStore;
+                        temp.Price = game.CurrentPrice;
+                        temp.Description = game.Description;
+                        temp.CoverPath = game.Image;
+                        libraryInstance.addData(temp);
+                    }
+                }
+
+                Libraries.Add(libraryInstance);
+                indexCounter++;
+            }
         }
 
         public static LibraryData Find(String name)
@@ -119,9 +204,20 @@ namespace SeniorDesignProject
 
         public static LibraryData AddLibrary(string name)
         {
-            LibraryData lib = new LibraryData(name);
+            LibraryData lib = new LibraryData(name, ref monitorObject, indexCounter);
             Libraries.Add(lib);
+            indexCounter++;
             return lib;
+        }
+
+        // Removes a library instance
+        public static void RemoveLibrary(string name)
+        {
+            LibraryData lib = Find(name);
+            if (lib == null) return;
+
+            lib.Delete();
+            Libraries.Remove(lib);
         }
 
         public static List<GameData> AllGames()
@@ -171,12 +267,12 @@ namespace SeniorDesignProject
 
             try
             {
-                if (!File.Exists(path))
+                if (!System.IO.File.Exists(path))
                 {
                     return null;
                 }
 
-                using (FileStream fs = File.OpenRead(path))
+                using (FileStream fs = System.IO.File.OpenRead(path))
                 using (Image img = Image.FromStream(fs))
                 {
                     return new Bitmap(img);

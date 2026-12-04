@@ -3,96 +3,76 @@
   "WorkspaceRootPath": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|C:\\Dev\\GamersHoard\\SeniorDesignProject\\apphost.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "AbsoluteMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|c:\\dev\\gamershoard\\seniordesignproject\\apphost.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|solutionrelative:apphost.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|c:\\dev\\gamershoard\\seniordesignproject\\steamservices.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|solutionrelative:steamservices.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|C:\\Dev\\GamersHoard\\SeniorDesignProject\\steamapp.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|solutionrelative:steamapp.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Dev\\GamersHoard\\SeniorDesignProject\\bin\\SteamData\\10.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}",
-      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:bin\\SteamData\\10.json||{90A6B3A7-C1A3-4009-A288-E2FF89E96FA0}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|C:\\Dev\\GamersHoard\\SeniorDesignProject\\apphost.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
-      "RelativeMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|solutionrelative:apphost.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|C:\\Dev\\GamersHoard\\SeniorDesignProject\\databaseinstance.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
-      "RelativeMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|solutionrelative:databaseinstance.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|C:\\Dev\\GamersHoard\\SeniorDesignProject\\mainscreenpreset.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|solutionrelative:mainscreenpreset.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|C:\\Dev\\GamersHoard\\SeniorDesignProject\\databasetool.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|solutionrelative:databasetool.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|C:\\Dev\\GamersHoard\\SeniorDesignProject\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|solutionrelative:program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|C:\\Dev\\GamersHoard\\SeniorDesignProject\\packages\\SQLitePCLRaw.lib.e_sqlite3.3.53.3\\build\\net471\\SQLitePCLRaw.lib.e_sqlite3.props||{FA3CD31E-987B-443A-9B81-186104E8DAC1}",
-      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:packages\\SQLitePCLRaw.lib.e_sqlite3.3.53.3\\build\\net471\\SQLitePCLRaw.lib.e_sqlite3.props||{FA3CD31E-987B-443A-9B81-186104E8DAC1}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|C:\\Dev\\GamersHoard\\SeniorDesignProject\\mainscreen.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|solutionrelative:mainscreen.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|C:\\Dev\\GamersHoard\\SeniorDesignProject\\mainscreen.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
-      "RelativeMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|solutionrelative:mainscreen.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|C:\\Dev\\GamersHoard\\SeniorDesignProject\\mainscreenpreset.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
-      "RelativeMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|solutionrelative:mainscreenpreset.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|C:\\Dev\\GamersHoard\\SeniorDesignProject\\mainscreen.designer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|solutionrelative:mainscreen.designer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|C:\\Dev\\GamersHoard\\SeniorDesignProject\\gameinstance.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|solutionrelative:gameinstance.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|C:\\Dev\\GamersHoard\\SeniorDesignProject\\theme.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|solutionrelative:theme.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|C:\\Dev\\GamersHoard\\SeniorDesignProject\\gamepanel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|solutionrelative:gamepanel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|C:\\Dev\\GamersHoard\\SeniorDesignProject\\gamepanel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
-      "RelativeMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|solutionrelative:gamepanel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
-    },
-    {
-      "AbsoluteMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|C:\\Dev\\GamersHoard\\SeniorDesignProject\\databaseinstance.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|solutionrelative:databaseinstance.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
       "AbsoluteMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|C:\\Dev\\GamersHoard\\SeniorDesignProject\\gamesearch.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|solutionrelative:gamesearch.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|C:\\Dev\\GamersHoard\\SeniorDesignProject\\gamesearch.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
-      "RelativeMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|solutionrelative:gamesearch.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
+      "AbsoluteMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|C:\\Dev\\GamersHoard\\SeniorDesignProject\\mainscreenpreset.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|solutionrelative:mainscreenpreset.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|C:\\Dev\\GamersHoard\\SeniorDesignProject\\mainscreenpreset.resx||{81828910-B8B3-4D2B-99A3-067027C180C1}",
-      "RelativeMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|solutionrelative:mainscreenpreset.resx||{81828910-B8B3-4D2B-99A3-067027C180C1}"
+      "AbsoluteMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|c:\\dev\\gamershoard\\seniordesignproject\\dataintegration.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|solutionrelative:dataintegration.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|C:\\Dev\\GamersHoard\\SeniorDesignProject\\mainscreenpreset.designer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|solutionrelative:mainscreenpreset.designer.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|C:\\Dev\\GamersHoard\\SeniorDesignProject\\rawgservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|solutionrelative:rawgservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|C:\\Dev\\GamersHoard\\SeniorDesignProject\\dataretrieval.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|solutionrelative:dataretrieval.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|C:\\Dev\\GamersHoard\\SeniorDesignProject\\gamestopdata.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|solutionrelative:gamestopdata.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|C:\\Dev\\GamersHoard\\SeniorDesignProject\\jsonreader.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|solutionrelative:jsonreader.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|C:\\Dev\\GamersHoard\\SeniorDesignProject\\apphost.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
+      "RelativeMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|solutionrelative:apphost.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|C:\\Dev\\GamersHoard\\SeniorDesignProject\\gameinstance.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|solutionrelative:gameinstance.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|c:\\dev\\gamershoard\\seniordesignproject\\integratedgamedata.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|solutionrelative:integratedgamedata.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|C:\\Dev\\GamersHoard\\SeniorDesignProject\\steamapp.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|solutionrelative:steamapp.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|C:\\Dev\\GamersHoard\\SeniorDesignProject\\gamesdictionary.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|solutionrelative:gamesdictionary.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|C:\\Dev\\GamersHoard\\SeniorDesignProject\\gamepanel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form",
+      "RelativeMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|solutionrelative:gamepanel.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}|Form"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|C:\\Dev\\GamersHoard\\SeniorDesignProject\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|solutionrelative:program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|C:\\Dev\\GamersHoard\\SeniorDesignProject\\rawgame.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|solutionrelative:rawgame.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|C:\\Dev\\GamersHoard\\SeniorDesignProject\\monitor.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|solutionrelative:monitor.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|C:\\Dev\\GamersHoard\\SeniorDesignProject\\uidata.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|solutionrelative:uidata.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
   "DocumentGroupContainers": [
@@ -106,15 +86,16 @@
           "Children": [
             {
               "$type": "Document",
-              "DocumentIndex": 3,
-              "Title": "10.json",
-              "DocumentMoniker": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\bin\\SteamData\\10.json",
-              "RelativeDocumentMoniker": "bin\\SteamData\\10.json",
-              "ToolTip": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\bin\\SteamData\\10.json",
-              "RelativeToolTip": "bin\\SteamData\\10.json",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAeAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001642|",
-              "WhenOpened": "2026-11-25T01:08:11.261Z"
+              "DocumentIndex": 1,
+              "Title": "GameSearch.cs",
+              "DocumentMoniker": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\GameSearch.cs",
+              "RelativeDocumentMoniker": "GameSearch.cs",
+              "ToolTip": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\GameSearch.cs",
+              "RelativeToolTip": "GameSearch.cs",
+              "ViewState": "AgIAABUBAAAAAAAAAAAuwCoBAAAsAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-01T01:55:23.094Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
@@ -124,86 +105,177 @@
               "RelativeDocumentMoniker": "AppHost.cs",
               "ToolTip": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\AppHost.cs",
               "RelativeToolTip": "AppHost.cs",
-              "ViewState": "AgIAABUAAAAAAAAAAAAmwCAAAAAiAAAAAAAAAA==",
+              "ViewState": "AgIAAAIAAAAAAAAAAAAuwBgAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-09T22:56:24.262Z",
-              "EditorCaption": ""
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 1,
-              "Title": "SteamServices.cs",
-              "DocumentMoniker": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\SteamServices.cs",
-              "RelativeDocumentMoniker": "SteamServices.cs",
-              "ToolTip": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\SteamServices.cs",
-              "RelativeToolTip": "SteamServices.cs",
-              "ViewState": "AgIAACsAAAAAAAAAAAAqwGUAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-19T23:16:04.851Z",
+              "WhenOpened": "2026-11-29T16:37:58.594Z",
               "EditorCaption": ""
             },
             {
               "$type": "Document",
               "DocumentIndex": 2,
-              "Title": "SteamApp.cs",
-              "DocumentMoniker": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\SteamApp.cs",
-              "RelativeDocumentMoniker": "SteamApp.cs",
-              "ToolTip": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\SteamApp.cs",
-              "RelativeToolTip": "SteamApp.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Title": "MainScreenPreset.cs",
+              "DocumentMoniker": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\MainScreenPreset.cs",
+              "RelativeDocumentMoniker": "MainScreenPreset.cs",
+              "ToolTip": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\MainScreenPreset.cs",
+              "RelativeToolTip": "MainScreenPreset.cs",
+              "ViewState": "AgIAABgAAAAAAAAAAAA4wCkAAAA+AAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-19T23:16:03.568Z"
+              "WhenOpened": "2026-11-30T19:59:36.87Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "DataIntegration.cs",
+              "DocumentMoniker": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\DataIntegration.cs",
+              "RelativeDocumentMoniker": "DataIntegration.cs",
+              "ToolTip": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\DataIntegration.cs",
+              "RelativeToolTip": "DataIntegration.cs",
+              "ViewState": "AgIAAKwAAAAAAAAAAAAAAMkAAAAJAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-03T04:00:17.579Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
               "DocumentIndex": 4,
+              "Title": "RAWGService.cs",
+              "DocumentMoniker": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\RAWGService.cs",
+              "RelativeDocumentMoniker": "RAWGService.cs",
+              "ToolTip": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\RAWGService.cs",
+              "RelativeToolTip": "RAWGService.cs",
+              "ViewState": "AgIAAF0AAAAAAAAAAAAqwHcAAAAJAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-01T01:05:24.471Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "DataRetrieval.cs",
+              "DocumentMoniker": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\DataRetrieval.cs",
+              "RelativeDocumentMoniker": "DataRetrieval.cs",
+              "ToolTip": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\DataRetrieval.cs",
+              "RelativeToolTip": "DataRetrieval.cs",
+              "ViewState": "AgIAAGIDAAAAAAAAAAAQwHsDAAAJAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-29T16:34:23.658Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 6,
+              "Title": "GameStopData.cs",
+              "DocumentMoniker": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\GameStopData.cs",
+              "RelativeDocumentMoniker": "GameStopData.cs",
+              "ToolTip": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\GameStopData.cs",
+              "RelativeToolTip": "GameStopData.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAwAAAAaAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-29T18:00:54.18Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 7,
+              "Title": "JSONReader.cs",
+              "DocumentMoniker": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\JSONReader.cs",
+              "RelativeDocumentMoniker": "JSONReader.cs",
+              "ToolTip": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\JSONReader.cs",
+              "RelativeToolTip": "JSONReader.cs",
+              "ViewState": "AgIAACIAAAAAAAAAAAAAwDoAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-01T01:05:43.149Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 8,
               "Title": "AppHost.cs [Design]",
               "DocumentMoniker": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\AppHost.cs",
               "RelativeDocumentMoniker": "AppHost.cs",
               "ToolTip": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\AppHost.cs [Design]",
               "RelativeToolTip": "AppHost.cs [Design]",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-09T22:56:14.574Z",
+              "WhenOpened": "2026-11-29T16:37:55.761Z",
               "EditorCaption": " [Design]"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 5,
-              "Title": "databaseInstance.cs [Design]",
-              "DocumentMoniker": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\databaseInstance.cs",
-              "RelativeDocumentMoniker": "databaseInstance.cs",
-              "ToolTip": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\databaseInstance.cs [Design]",
-              "RelativeToolTip": "databaseInstance.cs [Design]",
+              "DocumentIndex": 9,
+              "Title": "GameInstance.cs",
+              "DocumentMoniker": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\GameInstance.cs",
+              "RelativeDocumentMoniker": "GameInstance.cs",
+              "ToolTip": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\GameInstance.cs",
+              "RelativeToolTip": "GameInstance.cs",
+              "ViewState": "AgIAAA8AAAAAAAAAAAA4wCMAAAAJAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-10-22T06:54:31.518Z"
+              "WhenOpened": "2026-12-01T02:49:42.981Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 6,
-              "Title": "MainScreenPreset.cs",
-              "DocumentMoniker": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\MainScreenPreset.cs",
-              "RelativeDocumentMoniker": "MainScreenPreset.cs",
-              "ToolTip": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\MainScreenPreset.cs",
-              "RelativeToolTip": "MainScreenPreset.cs",
-              "ViewState": "AgIAAMYAAAAAAAAAAAAcwNQAAAAlAAAAAAAAAA==",
+              "DocumentIndex": 10,
+              "Title": "IntegratedGameData.cs",
+              "DocumentMoniker": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\IntegratedGameData.cs",
+              "RelativeDocumentMoniker": "IntegratedGameData.cs",
+              "ToolTip": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\IntegratedGameData.cs",
+              "RelativeToolTip": "IntegratedGameData.cs",
+              "ViewState": "AgIAAAYAAAAAAAAAAAAAABkAAAAtAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-10-22T06:24:10.501Z"
+              "WhenOpened": "2026-12-03T04:18:51.12Z",
+              "EditorCaption": ""
             },
             {
               "$type": "Document",
-              "DocumentIndex": 7,
-              "Title": "DatabaseTool.cs",
-              "DocumentMoniker": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\DatabaseTool.cs",
-              "RelativeDocumentMoniker": "DatabaseTool.cs",
-              "ToolTip": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\DatabaseTool.cs",
-              "RelativeToolTip": "DatabaseTool.cs",
-              "ViewState": "AgIAAMYAAAAAAAAAAAAcwNQAAAAsAAAAAAAAAA==",
+              "DocumentIndex": 11,
+              "Title": "SteamApp.cs",
+              "DocumentMoniker": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\SteamApp.cs",
+              "RelativeDocumentMoniker": "SteamApp.cs",
+              "ToolTip": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\SteamApp.cs",
+              "RelativeToolTip": "SteamApp.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAqwAUAAAAPAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-05T16:33:54.656Z"
+              "WhenOpened": "2026-11-29T17:58:26.948Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 8,
+              "DocumentIndex": 13,
+              "Title": "GamePanel.cs [Design]",
+              "DocumentMoniker": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\GamePanel.cs",
+              "RelativeDocumentMoniker": "GamePanel.cs",
+              "ToolTip": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\GamePanel.cs [Design]",
+              "RelativeToolTip": "GamePanel.cs [Design]",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-01T02:49:44.431Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 12,
+              "Title": "gamesDictionary.cs",
+              "DocumentMoniker": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\gamesDictionary.cs",
+              "RelativeDocumentMoniker": "gamesDictionary.cs",
+              "ToolTip": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\gamesDictionary.cs",
+              "RelativeToolTip": "gamesDictionary.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-01T02:49:45.739Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 15,
+              "Title": "RawGame.cs",
+              "DocumentMoniker": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\RawGame.cs",
+              "RelativeDocumentMoniker": "RawGame.cs",
+              "ToolTip": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\RawGame.cs",
+              "RelativeToolTip": "RawGame.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-12-01T01:05:23.055Z"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 14,
               "Title": "Program.cs",
               "DocumentMoniker": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\Program.cs",
               "RelativeDocumentMoniker": "Program.cs",
@@ -211,170 +283,31 @@
               "RelativeToolTip": "Program.cs",
               "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-09T22:30:48.785Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 9,
-              "Title": "SQLitePCLRaw.lib.e_sqlite3.props",
-              "DocumentMoniker": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\packages\\SQLitePCLRaw.lib.e_sqlite3.3.53.3\\build\\net471\\SQLitePCLRaw.lib.e_sqlite3.props",
-              "RelativeDocumentMoniker": "packages\\SQLitePCLRaw.lib.e_sqlite3.3.53.3\\build\\net471\\SQLitePCLRaw.lib.e_sqlite3.props",
-              "ToolTip": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\packages\\SQLitePCLRaw.lib.e_sqlite3.3.53.3\\build\\net471\\SQLitePCLRaw.lib.e_sqlite3.props",
-              "RelativeToolTip": "packages\\SQLitePCLRaw.lib.e_sqlite3.3.53.3\\build\\net471\\SQLitePCLRaw.lib.e_sqlite3.props",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAUAAAAIAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.003801|",
-              "WhenOpened": "2026-11-19T23:28:29.36Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 10,
-              "Title": "MainScreen.cs",
-              "DocumentMoniker": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\MainScreen.cs",
-              "RelativeDocumentMoniker": "MainScreen.cs",
-              "ToolTip": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\MainScreen.cs",
-              "RelativeToolTip": "MainScreen.cs",
-              "ViewState": "AgIAAEQAAAAAAAAAAAAgwFIAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-10-20T14:21:29.743Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 11,
-              "Title": "MainScreen.cs [Design]",
-              "DocumentMoniker": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\MainScreen.cs",
-              "RelativeDocumentMoniker": "MainScreen.cs",
-              "ToolTip": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\MainScreen.cs [Design]",
-              "RelativeToolTip": "MainScreen.cs [Design]",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-10-20T14:22:31.384Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 12,
-              "Title": "MainScreenPreset.cs [Design]",
-              "DocumentMoniker": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\MainScreenPreset.cs",
-              "RelativeDocumentMoniker": "MainScreenPreset.cs",
-              "ToolTip": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\MainScreenPreset.cs [Design]",
-              "RelativeToolTip": "MainScreenPreset.cs [Design]",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-10-22T06:29:30.568Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 13,
-              "Title": "MainScreen.Designer.cs",
-              "DocumentMoniker": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\MainScreen.Designer.cs",
-              "RelativeDocumentMoniker": "MainScreen.Designer.cs",
-              "ToolTip": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\MainScreen.Designer.cs",
-              "RelativeToolTip": "MainScreen.Designer.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-10-22T06:24:49.508Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 14,
-              "Title": "GameInstance.cs",
-              "DocumentMoniker": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\GameInstance.cs",
-              "RelativeDocumentMoniker": "GameInstance.cs",
-              "ToolTip": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\GameInstance.cs",
-              "RelativeToolTip": "GameInstance.cs",
-              "ViewState": "AgIAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-09T22:51:52.687Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 15,
-              "Title": "Theme.cs",
-              "DocumentMoniker": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\Theme.cs",
-              "RelativeDocumentMoniker": "Theme.cs",
-              "ToolTip": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\Theme.cs",
-              "RelativeToolTip": "Theme.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-09T22:51:30.056Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 18,
-              "Title": "databaseInstance.cs",
-              "DocumentMoniker": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\databaseInstance.cs",
-              "RelativeDocumentMoniker": "databaseInstance.cs",
-              "ToolTip": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\databaseInstance.cs",
-              "RelativeToolTip": "databaseInstance.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAA4AAAA3AAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-10-22T06:54:35.263Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 17,
-              "Title": "GamePanel.cs [Design]",
-              "DocumentMoniker": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\GamePanel.cs",
-              "RelativeDocumentMoniker": "GamePanel.cs",
-              "ToolTip": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\GamePanel.cs [Design]",
-              "RelativeToolTip": "GamePanel.cs [Design]",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-10-22T06:29:32.576Z"
+              "WhenOpened": "2026-12-01T01:05:21.141Z"
             },
             {
               "$type": "Document",
               "DocumentIndex": 16,
-              "Title": "GamePanel.cs",
-              "DocumentMoniker": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\GamePanel.cs",
-              "RelativeDocumentMoniker": "GamePanel.cs",
-              "ToolTip": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\GamePanel.cs",
-              "RelativeToolTip": "GamePanel.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAqwBAAAAAiAAAAAAAAAA==",
+              "Title": "monitor.cs",
+              "DocumentMoniker": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\monitor.cs",
+              "RelativeDocumentMoniker": "monitor.cs",
+              "ToolTip": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\monitor.cs",
+              "RelativeToolTip": "monitor.cs",
+              "ViewState": "AgIAAEIAAAAAAAAAAAAmwAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-10-22T06:29:35.539Z"
+              "WhenOpened": "2026-12-01T01:05:08.166Z"
             },
             {
               "$type": "Document",
-              "DocumentIndex": 20,
-              "Title": "GameSearch.cs [Design]",
-              "DocumentMoniker": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\GameSearch.cs",
-              "RelativeDocumentMoniker": "GameSearch.cs",
-              "ToolTip": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\GameSearch.cs [Design]",
-              "RelativeToolTip": "GameSearch.cs [Design]",
+              "DocumentIndex": 17,
+              "Title": "UiData.cs",
+              "DocumentMoniker": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\UiData.cs",
+              "RelativeDocumentMoniker": "UiData.cs",
+              "ToolTip": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\UiData.cs",
+              "RelativeToolTip": "UiData.cs",
+              "ViewState": "AgIAADkAAAAAAAAAAAAiwAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-10-20T14:28:02.3Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 19,
-              "Title": "GameSearch.cs",
-              "DocumentMoniker": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\GameSearch.cs",
-              "RelativeDocumentMoniker": "GameSearch.cs",
-              "ToolTip": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\GameSearch.cs",
-              "RelativeToolTip": "GameSearch.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAqwBIAAAArAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-10-20T14:27:56.692Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 21,
-              "Title": "MainScreenPreset.resx",
-              "DocumentMoniker": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\MainScreenPreset.resx",
-              "RelativeDocumentMoniker": "MainScreenPreset.resx",
-              "ToolTip": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\MainScreenPreset.resx",
-              "RelativeToolTip": "MainScreenPreset.resx",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001005|",
-              "WhenOpened": "2026-10-22T06:29:27.544Z"
-            },
-            {
-              "$type": "Document",
-              "DocumentIndex": 22,
-              "Title": "MainScreenPreset.Designer.cs",
-              "DocumentMoniker": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\MainScreenPreset.Designer.cs",
-              "RelativeDocumentMoniker": "MainScreenPreset.Designer.cs",
-              "ToolTip": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\MainScreenPreset.Designer.cs",
-              "RelativeToolTip": "MainScreenPreset.Designer.cs",
-              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-10-22T06:29:22.239Z"
+              "WhenOpened": "2026-12-01T00:44:27.653Z"
             }
           ]
         }

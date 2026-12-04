@@ -88,6 +88,9 @@
     <Reference Include="Microsoft.Data.Sqlite, Version=10.0.15.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
       <HintPath>packages\Microsoft.Data.Sqlite.Core.10.0.15\lib\netstandard2.0\Microsoft.Data.Sqlite.dll</HintPath>
     </Reference>
+    <Reference Include="Microsoft.Playwright, Version=1.65.1.0, Culture=neutral, PublicKeyToken=db12f80f85d8ba23, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.Playwright.1.65.1\lib\netstandard2.0\Microsoft.Playwright.dll</HintPath>
+    </Reference>
     <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
       <HintPath>packages\Newtonsoft.Json.13.0.4\lib\net45\Newtonsoft.Json.dll</HintPath>
     </Reference>
@@ -107,6 +110,10 @@
     <Reference Include="System.Buffers, Version=4.0.5.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>packages\System.Buffers.4.6.1\lib\net462\System.Buffers.dll</HintPath>
     </Reference>
+    <Reference Include="System.ComponentModel.Annotations, Version=4.2.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>packages\System.ComponentModel.Annotations.5.0.0\lib\net461\System.ComponentModel.Annotations.dll</HintPath>
+    </Reference>
+    <Reference Include="System.ComponentModel.DataAnnotations" />
     <Reference Include="System.Configuration" />
     <Reference Include="System.Configuration.ConfigurationManager, Version=11.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>packages\System.Configuration.ConfigurationManager.11.0.0\lib\net462\System.Configuration.ConfigurationManager.dll</HintPath>
@@ -126,10 +133,19 @@
     <Reference Include="System.Runtime.CompilerServices.Unsafe, Version=6.0.3.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>packages\System.Runtime.CompilerServices.Unsafe.6.1.2\lib\net462\System.Runtime.CompilerServices.Unsafe.dll</HintPath>
     </Reference>
-    <Reference Include="System.Threading.Tasks.Extensions, Version=4.2.0.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
-      <HintPath>packages\System.Threading.Tasks.Extensions.4.5.4\lib\net461\System.Threading.Tasks.Extensions.dll</HintPath>
+    <Reference Include="System.Text.Encodings.Web, Version=6.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>packages\System.Text.Encodings.Web.6.0.0\lib\net461\System.Text.Encodings.Web.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Text.Json, Version=6.0.0.10, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>packages\System.Text.Json.6.0.10\lib\net461\System.Text.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Threading.Tasks.Extensions, Version=4.2.4.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>packages\System.Threading.Tasks.Extensions.4.6.3\lib\net462\System.Threading.Tasks.Extensions.dll</HintPath>
     </Reference>
     <Reference Include="System.Transactions" />
+    <Reference Include="System.ValueTuple, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>packages\System.ValueTuple.4.5.0\lib\net47\System.ValueTuple.dll</HintPath>
+    </Reference>
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
     <Reference Include="Microsoft.CSharp" />
@@ -154,6 +170,7 @@
       <DependentUpon>databaseInstance.cs</DependentUpon>
     </Compile>
     <Compile Include="DatabaseTool.cs" />
+    <Compile Include="DataIntegration.cs" />
     <Compile Include="GameInstance.cs" />
     <Compile Include="GamePanel.cs">
       <SubType>UserControl</SubType>
@@ -168,6 +185,8 @@
     <Compile Include="GameSearch.Designer.cs">
       <DependentUpon>GameSearch.cs</DependentUpon>
     </Compile>
+    <Compile Include="GameStopData.cs" />
+    <Compile Include="IntegratedGameData.cs" />
     <Compile Include="JSONReader.cs" />
     <Compile Include="MainScreenPreset.cs">
       <SubType>UserControl</SubType>
@@ -175,17 +194,13 @@
     <Compile Include="MainScreenPreset.Designer.cs">
       <DependentUpon>MainScreenPreset.cs</DependentUpon>
     </Compile>
-    <Compile Include="MainScreen.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="MainScreen.Designer.cs">
-      <DependentUpon>MainScreen.cs</DependentUpon>
-    </Compile>
     <Compile Include="monitor.cs" />
+    <Compile Include="DataRetrieval.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="RawGame.cs" />
+    <Compile Include="RAWGService.cs" />
     <Compile Include="SteamApp.cs" />
-    <Compile Include="SteamServices.cs" />
     <Compile Include="Theme.cs" />
     <Compile Include="UiData.cs" />
     <EmbeddedResource Include="AppHost.resx">
@@ -202,9 +217,6 @@
     </EmbeddedResource>
     <EmbeddedResource Include="MainScreenPreset.resx">
       <DependentUpon>MainScreenPreset.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="MainScreen.resx">
-      <DependentUpon>MainScreen.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
@@ -252,7 +264,9 @@
     <Error Condition="!Exists('packages\SQLitePCLRaw.lib.e_sqlite3.3.53.3\build\net471\SQLitePCLRaw.lib.e_sqlite3.targets')" Text="$([System.String]::Format('$(ErrorText)', 'packages\SQLitePCLRaw.lib.e_sqlite3.3.53.3\build\net471\SQLitePCLRaw.lib.e_sqlite3.targets'))" />
     <Error Condition="!Exists('packages\SQLite.3.53.4\build\net471\SQLite.props')" Text="$([System.String]::Format('$(ErrorText)', 'packages\SQLite.3.53.4\build\net471\SQLite.props'))" />
     <Error Condition="!Exists('packages\SQLite.3.53.4\build\net471\SQLite.targets')" Text="$([System.String]::Format('$(ErrorText)', 'packages\SQLite.3.53.4\build\net471\SQLite.targets'))" />
+    <Error Condition="!Exists('packages\Microsoft.Playwright.1.65.1\build\Microsoft.Playwright.targets')" Text="$([System.String]::Format('$(ErrorText)', 'packages\Microsoft.Playwright.1.65.1\build\Microsoft.Playwright.targets'))" />
   </Target>
   <Import Project="packages\SQLitePCLRaw.lib.e_sqlite3.3.53.3\build\net471\SQLitePCLRaw.lib.e_sqlite3.targets" Condition="Exists('packages\SQLitePCLRaw.lib.e_sqlite3.3.53.3\build\net471\SQLitePCLRaw.lib.e_sqlite3.targets')" />
   <Import Project="packages\SQLite.3.53.4\build\net471\SQLite.targets" Condition="Exists('packages\SQLite.3.53.4\build\net471\SQLite.targets')" />
+  <Import Project="packages\Microsoft.Playwright.1.65.1\build\Microsoft.Playwright.targets" Condition="Exists('packages\Microsoft.Playwright.1.65.1\build\Microsoft.Playwright.targets')" />
 </Project>

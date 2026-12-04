@@ -249,11 +249,19 @@ namespace SeniorDesignProject
             if (remove)
             {
                 lib.Games.RemoveAll(gArt => gArt.Equals(_game));
+                int index = lib.objectMon.databaseNames.IndexOf(lib.Name);
+                lib.objectMon.databases[index].removeEntry(_game.Name);
                 message = "Removed from " + lib.Name;
             }
             else
             {
-                if (!lib.Games.Contains(_game)) lib.Games.Add(_game);
+                if (!lib.Games.Contains(_game))
+                {
+                    //lib.Games.Add(_game);
+                    lib.addData(_game);
+                }
+
+                
                 message = "Added to " + lib.Name;
             }
 

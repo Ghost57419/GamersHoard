@@ -16,55 +16,64 @@ namespace SeniorDesignProject
         private SqliteConnection dbConnection;
         private string errorLog = "error.log";
         private string tableName;
-        private bool delete = true;
-
-        // The default which will assume that the database already exists, if not report the error in a log
-        public DatabaseTool() 
-        {
-            // Documentation did mention
-            // Find the names within a file we create
-            string connStr = "Data Source=games.db";
-
-            dbConnection = new SqliteConnection(connStr);
-            tableName = "games";
-
-            try
-            {
-                dbConnection.Open();
-            }
-            catch (Exception error)
-            {
-                logInfo(DateTime.Now.ToString() + error.ToString());    // Logs info to an error log
-            }
-
-        }
-
+        private bool delete = false;
 
         // An overloaded constructor meant to be called at the creation of a database
         public DatabaseTool(string DatabaseName)
         {
-            dbConnection = new SqliteConnection(
-            $"Data Source={DatabaseName}.db");
             tableName = DatabaseName;
+
+            string databaseFolder = Path.Combine(
+            Directory.GetParent(
+                AppDomain.CurrentDomain.BaseDirectory
+                ).Parent.FullName,
+            "Databases"
+            );
+
+            
+            // Construct database file path
+            string databasePath = Path.Combine(
+                databaseFolder,
+                $"{DatabaseName}.db"
+            );
+
+            // Check if database exists
+            bool databaseExists = File.Exists(databasePath);
+
+            // Connect to database
+            dbConnection = new SqliteConnection(
+                $"Data Source={databasePath}"
+            );
+
             try
             {
                 dbConnection.Open();
-                createTable();
-                Console.WriteLine("Created a database");
 
+                if (!databaseExists)
+                {
+                    // Only create the table for a brand-new database
+                    createTable(DatabaseName);
+
+                    Console.WriteLine("Created new database: " + DatabaseName);
+                }
+                else
+                {
+                    Console.WriteLine("Connected to existing database: " + DatabaseName);
+                }
             }
             catch (Exception error)
             {
-                logInfo(DateTime.Now.ToString() + error.ToString());    // Logs info to an error log
-                Console.WriteLine("Error creating a database");
-            }
+                logInfo(DateTime.Now.ToString() + error.ToString());
 
-            
-            
+                dbConnection?.Dispose();
+
+                throw;
+            }
         }
 
         ~DatabaseTool()
         {
+            //dbConnection?.Dispose();
             if (delete == false)
             {
                 try
@@ -82,11 +91,12 @@ namespace SeniorDesignProject
             }
         }
 
-        private void createTable()
+        private void createTable(string databaseName)
         {
+
             // NEED TO FIX LATER, GAMES should be the name of the database
-            string sql = @"
-            CREATE TABLE IF NOT EXISTS games (
+            string sql = $@"
+            CREATE TABLE IF NOT EXISTS {databaseName} (
                 GameID INTEGER PRIMARY KEY AUTOINCREMENT,
                 Name TEXT NOT NULL UNIQUE,
                 LowestPrice REAL,
@@ -125,31 +135,47 @@ namespace SeniorDesignProject
 
         public void addEntry(GameInstance game)
         {
-            string sql = @"
-                INSERT INTO games
-                (Name, LowestPrice, Description, Image, BestStore, AveragePrice, CurrentPrice, Screenshot, GameArt)
-                VALUES
-                (@name, @lowestPrice, @description, @image, @bestStore, @averagePrice, @currentPrice, @screenshot, @gameart);";
+            if (dbConnection == null ||
+            dbConnection.State != System.Data.ConnectionState.Open)
+            {
+                throw new InvalidOperationException(
+                    "Database connection is not open."
+                );
+            }
+
+            string sql = $@"
+            INSERT OR IGNORE INTO {tableName}
+            (Name, LowestPrice, Description, Image, BestStore,
+             AveragePrice, CurrentPrice, Screenshot, GameArt)
+            VALUES
+            (@name, @lowestPrice, @description, @image, @bestStore,
+             @averagePrice, @currentPrice, @screenshot, @gameart);";
 
             using (SqliteCommand cmd = new SqliteCommand(sql, dbConnection))
             {
                 cmd.Parameters.AddWithValue("@name", game.Name);
                 cmd.Parameters.AddWithValue("@lowestPrice", game.LowestPrice);
-                cmd.Parameters.AddWithValue("@description", game.Description);
-                cmd.Parameters.AddWithValue("@image", game.Image);
-                cmd.Parameters.AddWithValue("@bestStore", game.BestStore);
+                cmd.Parameters.AddWithValue("@description", (object)game.Description ?? DBNull.Value);
+                cmd.Parameters.AddWithValue("@image", (object)game.Image ?? DBNull.Value);
+                cmd.Parameters.AddWithValue("@bestStore", (object)game.BestStore ?? DBNull.Value);
                 cmd.Parameters.AddWithValue("@averagePrice", game.AveragePrice);
                 cmd.Parameters.AddWithValue("@currentPrice", game.CurrentPrice);
-                cmd.Parameters.AddWithValue("@screenshot", game.Screenshot);
-                cmd.Parameters.AddWithValue("@gameart", game.GameArt);
+                cmd.Parameters.AddWithValue("@screenshot", (object)game.Screenshot ?? DBNull.Value);
+                cmd.Parameters.AddWithValue("@gameart", (object)game.GameArt ?? DBNull.Value);
 
-                cmd.ExecuteNonQuery();
+                int rowsAffected = cmd.ExecuteNonQuery();
+
+                Console.WriteLine(
+                    $"Attempted to insert: {game.Name} | " +
+                    $"Database: {tableName} | " +
+                    $"Rows affected: {rowsAffected}"
+                );
             }
         }
 
-        public void removeEntry(GameInstance game)
+        public void removeEntry(string game)
         {
-            string commandRemoveElement = $"DELETE FROM {tableName} WHERE Name = \"{game.Name}\";";
+            string commandRemoveElement = $"DELETE FROM {tableName} WHERE Name = \'{game}\';";
 
             using (SqliteCommand cmd = new SqliteCommand(commandRemoveElement, dbConnection))
             {
@@ -210,7 +236,7 @@ namespace SeniorDesignProject
         {
             List<GameInstance> games = new List<GameInstance>();
 
-            string sql = "SELECT * FROM games;";
+            string sql = $"SELECT * FROM {tableName};";
 
             using (SqliteCommand cmd = new SqliteCommand(sql, dbConnection))
             using (SqliteDataReader reader = cmd.ExecuteReader())
@@ -218,18 +244,20 @@ namespace SeniorDesignProject
                 while (reader.Read())
                 {
                     GameInstance game = new GameInstance(
-                        reader.GetString(1),
-                        Convert.ToDecimal(reader.GetDouble(2)),
-                        reader.GetString(3),
-                        reader.GetString(4),
-                        reader.GetString(5),
-                        Convert.ToDecimal(reader.GetDouble(6)),
-                        Convert.ToDecimal(reader.GetDouble(7)),
-                        reader.GetString(8),
-                        reader.GetString(9)
+                        reader.IsDBNull(1) ? "" : reader.GetString(1),
+                        reader.IsDBNull(2) ? 0m : Convert.ToDecimal(reader.GetDouble(2)),
+                        reader.IsDBNull(3) ? "" : reader.GetString(3),
+                        reader.IsDBNull(4) ? "" : reader.GetString(4),
+                        reader.IsDBNull(5) ? "" : reader.GetString(5),
+                        reader.IsDBNull(6) ? 0m : Convert.ToDecimal(reader.GetDouble(6)),
+                        reader.IsDBNull(7) ? 0m : Convert.ToDecimal(reader.GetDouble(7)),
+                        reader.IsDBNull(8) ? "" : reader.GetString(8),
+                        reader.IsDBNull(9) ? "" : reader.GetString(9)
                     );
 
                     games.Add(game);
+
+                    Console.WriteLine(game.Name);
                 }
             }
             return games;

@@ -281,7 +281,17 @@ namespace SeniorDesignProject
         // Events
         private void button1_Click(object sender, EventArgs e)
         {
-            Navigation.Show(this, new MainScreenPreset());
+            // Retrieve the AppHost.
+
+            AppHost host = FindForm() as AppHost;
+
+            // Make sure AppHost is found.
+            if(host == null)
+            {
+                return;
+            }
+
+            Navigation.Show(this, new MainScreenPreset(host.SharedDataIntegration));
 
             //Form host = this.FindForm();
             //if (host == null) return;

@@ -17,6 +17,11 @@ namespace SeniorDesignProject
         public event EventHandler Selected;
         private bool _active;
         private Font _font;
+        private Label _deleteLabel;
+        private ToolTip _tip = new ToolTip();
+
+        // Shows when remove button is clicked
+        public event EventHandler DeleteLib;
 
         public databaseInstance()
         {
@@ -31,11 +36,38 @@ namespace SeniorDesignProject
             clarksSon.Dock = DockStyle.Fill;
             clarksSon.TextAlign = ContentAlignment.MiddleLeft;
 
+            // Create a remove library button on the side of library entries
+            _deleteLabel = new Label
+            {
+                Text = "\u00D7",
+                Dock = DockStyle.Right,
+                AutoSize = false,
+                TextAlign = ContentAlignment.MiddleCenter,
+                ForeColor = Theme.TextMuted,
+                BackColor = Color.Transparent,
+                Cursor = Cursors.Hand
+            };
+
+            clark.Controls.Add(_deleteLabel);
+            _tip.SetToolTip(_deleteLabel, "Delete library");
+
+            // Turn red when mouse hovers over button
+            _deleteLabel.MouseEnter += (s, e) => _deleteLabel.ForeColor = Theme.Danger;
+            // Turn gray when mouse leaves button
+            _deleteLabel.MouseLeave += (s, e) => _deleteLabel.ForeColor = Theme.TextMuted;
+
+            // Tell the main screen, without selecting the library
+            _deleteLabel.Click += (s, e) =>
+            {
+                if (DeleteLib != null) DeleteLib(this, EventArgs.Empty);
+            };
+
             // Change sizing based on width changes
             this.Resize += (s, e) => UpdateSize();
             this.Disposed += (s, e) =>
             {
                 if (_font != null) _font.Dispose();
+                if (_tip != null) _tip.Dispose();
             };
 
             UpdateSize();
@@ -70,6 +102,10 @@ namespace SeniorDesignProject
             Font old = _font;
             _font = new Font("Segoe UI", Height * 0.34f, FontStyle.Regular, GraphicsUnit.Pixel);
             clarksSon.Font = _font;
+
+            _deleteLabel.Font = _font;
+            _deleteLabel.Width = (int)(Height * 0.9f);
+
             if (old != null) old.Dispose();
 
             clarksSon.Padding = new Padding((int)(Height * 0.3f), 0, 0, 0);

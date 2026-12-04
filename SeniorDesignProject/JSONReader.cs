@@ -1,71 +1,61 @@
-﻿using System;
+﻿using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Runtime;
+using System.Runtime.Remoting.Messaging;
 using System.Text;
 using System.Threading.Tasks;
-using System.IO;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
+using System.Xml.Linq;
 
 namespace SeniorDesignProject
 {
     internal class JSONReader
     {
-        public GameInstance getGameData(string GameID)
+        // Shared DataIntegration instance.
+        private readonly DataIntegration dataIntegration;
+
+        // Constructor
+        public JSONReader(DataIntegration dataIntegration)
         {
-            string filePath = GameID + ".json";
-            GameInstance game = null;
-            // Check if file exists
+            this.dataIntegration = dataIntegration ?? throw new ArgumentNullException(nameof(dataIntegration));
 
-            string folderPath = Path.Combine(
-            Directory.GetParent(
-                AppDomain.CurrentDomain.BaseDirectory
-                ).Parent.FullName,
-            "SteamData"
-            );
+        }
 
-            filePath = Path.Combine(folderPath, filePath);
+        public GameInstance GetGame(int gameID)
+        {
+            // Retrieve the integrated JSON file.
+            string jsonData = dataIntegration.ReadIntegratedGameJson(gameID);
 
-
-            if (File.Exists(filePath))
+            // Check to see if the file was found.
+            if(string.IsNullOrWhiteSpace(jsonData))
             {
-                Console.WriteLine(filePath + " exists");
-            }
-            else
-            {
-                Console.WriteLine("File does not exist");
-                return game;
+                return null;
             }
 
-            // Read file data and store within a game instance
+            // Convert the JSON into an IntegratedGameData object.
+            IntegratedGameData gameData = JsonConvert.DeserializeObject<IntegratedGameData>(jsonData);
 
-            string jsonData = File.ReadAllText(filePath);
-
-            JObject gameData = JObject.Parse(jsonData);
-
-            JToken appdata = gameData[GameID];
-
-            if (appdata == null)
+            // Check wheter the JSON was successfully converted.
+            if(gameData == null)
             {
-                return game;
+                return null;
             }
 
-
-            JToken data = appdata["data"];
-
-
-            game = new GameInstance(
-                (string)data["name"],
-                ((decimal?)data["price_overview"]?["final"] ?? 0m) / 100m,
-                (string)data["short_description"],
-                (string)data["header_image"],
-                "Steam",
-                ((decimal?)data["price_overview"]?["final"] ?? 0m) / 100m,
-                ((decimal?)data["price_overview"]?["final"] ?? 0m) / 100m,
-                (string)data["screenshots"]?[0]?["path_full"],
-                (string)data["background"]
+            // Create the GameInstance object.
+            GameInstance game = new GameInstance(
+                gameData.Name ?? string.Empty,
+                gameData.LowestPrice ?? 0m,
+                gameData.Description,
+                gameData.BackgroundImage,
+                gameData.BestStore,
+                gameData.AveragePrice ?? 0m,
+                gameData.CurrentPrice ?? 0m,
+                gameData.Screenshot,
+                gameData.GameArt
                 );
-
 
             return game;
         }

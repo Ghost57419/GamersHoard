@@ -4,7 +4,8 @@ using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 using System.Collections.Generic;
-
+using System.Threading.Tasks;
+using System.Drawing.Text;
 namespace SeniorDesignProject
 {
 
@@ -31,8 +32,20 @@ namespace SeniorDesignProject
         private GameFilter _filter;
         private List<GameData> _games = new List<GameData>();
 
-        public MainScreenPreset()
+        private monitor monitorObject = new monitor();
+        private AppHost host;
+
+        // Shared intance of the data integration.
+        private DataIntegration dataIntegration;
+        private JSONReader jsonReader;
+
+        // Defualt constructor for the Visual Studio designer 
+        public MainScreenPreset(DataIntegration dataIntegration)
         {
+            // Stuff needed to integrate shared data.
+            this.dataIntegration = dataIntegration ?? throw new ArgumentNullException(nameof(dataIntegration));
+            jsonReader = new JSONReader(this.dataIntegration);
+
             InitializeComponent();
 
             ApplyLayout();
@@ -51,6 +64,9 @@ namespace SeniorDesignProject
 
             RefreshLibraries();
             LoadGames(null);
+
+        //    host = (AppHost)FindForm();
+            
         }
 
         private void ApplyLayout()
@@ -226,7 +242,97 @@ namespace SeniorDesignProject
             btnAdvSer.Click += btnAdvSer_Click;
 
             SetupPlaceholder(serNav, NavPlaceholder, RefreshLibraries);
-            SetupPlaceholder(serRec, RecPlaceholder, RenderGames);
+
+            // Keep placeholder functionality
+            SetupPlaceholder(serRec, RecPlaceholder, () => { });
+
+            // Only search when Enter is pressed
+            serRec.KeyDown += async (s, e) =>
+            {
+                if (e.KeyCode == Keys.Enter)
+                {
+                    e.SuppressKeyPress = true;
+
+                    string search = SearchText(serRec, RecPlaceholder);
+
+                    if (!string.IsNullOrWhiteSpace(search))
+                    {
+                        try
+                        {
+                            // Retrieve the AppHost.
+                            host = FindForm() as AppHost;
+
+                            if(host == null)
+                            {
+                                Console.WriteLine("Could not find AppHost!");
+                                return;
+                            }
+
+                            // Search Steam and download missing game details
+                            await host.dataRetrieval.GetSteamGame(search);
+
+                            // Search RAWG and save the detailed game JSON files.
+                            await RawgFindGame(search);
+
+                            // Integrate the available source files.
+                            await dataIntegration.UpdateGameDataAsync();
+
+                            // Retrieve the permanent GameIDs mathcing the search.
+                            List<int> gameIDs = dataIntegration.SearchCatalog(search);
+
+                            // Read each integrated game using its permanent GameID
+                            foreach(int gameID in gameIDs)
+                            {
+                                GameInstance gameObject = jsonReader.GetGame(gameID);
+
+                                // Skip games that could not be loaded
+                                if(gameObject == null)
+                                {
+                                    continue;
+                                }
+
+                                // Convert the GameInstance into GameData for the UI.
+                                GameData temp = new GameData
+                                {
+                                    Name = gameObject.Name,
+                                    Store = gameObject.BestStore,
+                                    Price = gameObject.CurrentPrice,
+                                    Description = gameObject.Description,
+                                    CoverPath = gameObject.Image
+                                };
+
+                                // Check to see if the game is already in UI catalog
+                                GameData existingGame = UiData.Catalog.FirstOrDefault(
+                                    game => string.Equals(
+                                        game.Name, 
+                                        temp.Name, 
+                                        StringComparison.OrdinalIgnoreCase
+                                        )
+                                    );
+                                // Add a new game or update the existing entry
+                                if(existingGame == null)
+                                {
+                                    UiData.Catalog.Add(temp);
+                                }
+                                else
+                                {
+                                    existingGame.Store = temp.Store;
+                                    existingGame.Price = temp.Price;
+                                    existingGame.Description = temp.Description;
+                                    existingGame.CoverPath = temp.CoverPath;
+                                }
+                            }
+
+                            // Refresh the displayed games.
+                            LoadGames(null);
+                        }
+                        catch(Exception ex)
+                        {
+                            Console.WriteLine("Game search error: " + ex.Message);
+                        }
+                    }
+                }
+            };
         }
 
         private void SetupPlaceholder(TextBox box, string placeholder, Action onChange)
@@ -251,8 +357,73 @@ namespace SeniorDesignProject
 
             box.TextChanged += (s, e) =>
             {
-                if (box.Text != placeholder) onChange();
+                if (box.Text != placeholder)
+                    onChange();
             };
+        }
+
+        private async Task<List<RawGame>> RawgFindGame(string gameName)
+        {
+            // Create a list to hold the RAWG search results.
+            List<RawGame> games = new List<RawGame>();
+
+            // Check whether the search input is empty.
+            if (string.IsNullOrWhiteSpace(gameName))
+            {
+                return games;
+            }
+
+            // RAWG API key here.
+            string rawgAPIkey = "YOUR_RAWG_API_KEY";
+
+            // Create the RAWG service.
+            RawgService rawgService = new RawgService(rawgAPIkey);
+
+            try
+            {
+                // Search RAWG using the requested game name.
+                games = await rawgService.SearchGamesAsync(gameName);
+
+                // Check whether any games were returned.
+                if (games.Count == 0)
+                {
+                    Console.WriteLine("No RAWG games were found.");
+                    return games;
+                }
+
+                // Retrieve and save the detailed JSON for each search result.
+                foreach (RawGame game in games)
+                {
+                    Console.WriteLine("RAWG ID: " + game.ID);
+                    Console.WriteLine("Game Name: " + game.Name);
+                    Console.WriteLine("Release Date: " + game.Released);
+                    Console.WriteLine("Rating: " + game.Rating);
+                    Console.WriteLine("-----------------------------");
+
+                    try
+                    {
+                        // Save the complete RAWG JSON using its RAWG ID.
+                        await rawgService.SaveGameDetailsAsync(game.ID);
+
+                        Console.WriteLine(
+                            "Saved RAWG JSON for: " + game.Name
+                        );
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine(
+                            "Unable to save RAWG game " +
+                            game.Name + ": " + ex.Message
+                        );
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("RAWG API Error: " + ex.Message);
+            }
+
+            return games;
         }
 
         private static string SearchText(TextBox box, string placeholder)
@@ -347,6 +518,9 @@ namespace SeniorDesignProject
             ResetSearchBox(serNav, NavPlaceholder);
 
             _activeLibrary = name;
+            DatabaseTool db = monitorObject.getOrCreateDatabase(name);
+            //monitorObject.addDatabase(db, name);
+
             RefreshLibraries();
             LoadGames(name);
             //DatabaseTool db = new DatabaseTool("games");
@@ -448,10 +622,36 @@ namespace SeniorDesignProject
                 entry.Dock = DockStyle.Top;
                 entry.IsActive = names[i] == _activeLibrary;
                 entry.Selected += Library_Selected;
+                entry.DeleteLib += Library_DeleteLib;
                 databaseContainer.Controls.Add(entry);
             }
 
             databaseContainer.ResumeLayout();
+        }
+
+        // Functionality for remove button on each library entry
+        private void Library_DeleteLib(object sender, EventArgs e)
+        {
+            string name = ((databaseInstance)sender).DatabaseName;
+
+            DialogResult answer = MessageBox.Show(FindForm(),
+                "Delete library \"" + name + "\"? (Cannot be undone)",
+                "Delete Library?", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+
+            if (answer != DialogResult.Yes) return;
+
+            // Rebuild entry after click is finished
+            this.BeginInvoke(new Action(() =>
+            {
+                UiData.RemoveLibrary(name);
+
+                // Go back to home if library currently open
+                if (string.Equals(_activeLibrary, name, StringComparison.OrdinalIgnoreCase))
+                    _activeLibrary = null;
+
+                RefreshLibraries();
+                LoadGames(_activeLibrary);
+            }));
         }
 
         private void LoadGames(string library)
