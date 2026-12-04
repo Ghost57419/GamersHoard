@@ -70,7 +70,6 @@ namespace SeniorDesignProject
             instances = db.getAllGames();
 
 
-
             // This will not happen if there is no data currently in the database
             if (instances.Count > 0)
             {
@@ -87,7 +86,6 @@ namespace SeniorDesignProject
                 }
             }
         }
-
 
         public void addData(GameData game)
         {
@@ -112,6 +110,13 @@ namespace SeniorDesignProject
 
             db.addEntry(gameObject);
             Games.Add(game);
+        }
+
+        public void Delete()
+        {
+            db.deleteDatabase();
+            Games.Clear();
+            instances.Clear();
         }
     }
 
@@ -171,11 +176,6 @@ namespace SeniorDesignProject
             {
                 LibraryData libraryInstance = new LibraryData(monitorObject.databaseNames[i], ref monitorObject, indexCounter);
 
-                
-                
-
-
-
                 // This will not happen if there is no data currently in the database
                 if (libraryInstance.instances.Count > 0)
                 {
@@ -190,22 +190,10 @@ namespace SeniorDesignProject
                         libraryInstance.addData(temp);
                     }
                 }
-                
-
 
                 Libraries.Add(libraryInstance);
                 indexCounter++;
             }
-
-
-
-
-            // Adding libraries to library list
-            //Libraries.Add(favorites);
-            //Libraries.Add(wishlist);
-
-
-            
         }
 
         public static LibraryData Find(String name)
@@ -220,6 +208,16 @@ namespace SeniorDesignProject
             Libraries.Add(lib);
             indexCounter++;
             return lib;
+        }
+
+        // Removes a library instance
+        public static void RemoveLibrary(string name)
+        {
+            LibraryData lib = Find(name);
+            if (lib == null) return;
+
+            lib.Delete();
+            Libraries.Remove(lib);
         }
 
         public static List<GameData> AllGames()

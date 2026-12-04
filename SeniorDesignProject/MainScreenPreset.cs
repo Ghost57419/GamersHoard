@@ -622,10 +622,36 @@ namespace SeniorDesignProject
                 entry.Dock = DockStyle.Top;
                 entry.IsActive = names[i] == _activeLibrary;
                 entry.Selected += Library_Selected;
+                entry.DeleteLib += Library_DeleteLib;
                 databaseContainer.Controls.Add(entry);
             }
 
             databaseContainer.ResumeLayout();
+        }
+
+        // Functionality for remove button on each library entry
+        private void Library_DeleteLib(object sender, EventArgs e)
+        {
+            string name = ((databaseInstance)sender).DatabaseName;
+
+            DialogResult answer = MessageBox.Show(FindForm(),
+                "Delete library \"" + name + "\"? (Cannot be undone)",
+                "Delete Library?", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
+
+            if (answer != DialogResult.Yes) return;
+
+            // Rebuild entry after click is finished
+            this.BeginInvoke(new Action(() =>
+            {
+                UiData.RemoveLibrary(name);
+
+                // Go back to home if library currently open
+                if (string.Equals(_activeLibrary, name, StringComparison.OrdinalIgnoreCase))
+                    _activeLibrary = null;
+
+                RefreshLibraries();
+                LoadGames(_activeLibrary);
+            }));
         }
 
         private void LoadGames(string library)

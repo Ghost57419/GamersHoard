@@ -430,3 +430,27 @@
    at Microsoft.Data.Sqlite.SqliteConnectionInternal.Close()
    at Microsoft.Data.Sqlite.SqliteConnection.Close()
    at SeniorDesignProject.DatabaseTool.Finalize()
+12/3/2026 5:52:21 PMMicrosoft.Data.Sqlite.SqliteException (0x80004005): SQLite Error 1: 'near "best": syntax error'.
+   at Microsoft.Data.Sqlite.SqliteException.ThrowExceptionForRC(Int32 rc, sqlite3 db)
+   at Microsoft.Data.Sqlite.SqliteCommand.<PrepareAndEnumerateStatements>d__64.MoveNext()
+   at Microsoft.Data.Sqlite.SqliteCommand.<GetStatements>d__54.MoveNext()
+   at Microsoft.Data.Sqlite.SqliteDataReader.NextResult()
+   at Microsoft.Data.Sqlite.SqliteCommand.ExecuteReader(CommandBehavior behavior)
+   at Microsoft.Data.Sqlite.SqliteCommand.ExecuteReader()
+   at Microsoft.Data.Sqlite.SqliteCommand.ExecuteNonQuery()
+   at SeniorDesignProject.DatabaseTool.createTable(String databaseName) in C:\Users\schin\Desktop\CSStuff\CS499\GamersHoard\SeniorDesignProject\DatabaseTool.cs:line 129
+   at SeniorDesignProject.DatabaseTool..ctor(String DatabaseName) in C:\Users\schin\Desktop\CSStuff\CS499\GamersHoard\SeniorDesignProject\DatabaseTool.cs:line 65
+12/3/2026 6:04:32 PMSystem.InvalidOperationException: Handle is not initialized.
+   at System.WeakReference`1.set_Target(T value)
+   at Microsoft.Data.Sqlite.SqliteConnectionInternal.Deactivate()
+   at Microsoft.Data.Sqlite.SqliteConnectionPool.Return(SqliteConnectionInternal connection)
+   at Microsoft.Data.Sqlite.SqliteConnectionInternal.Close()
+   at Microsoft.Data.Sqlite.SqliteConnection.Close()
+   at SeniorDesignProject.DatabaseTool.Finalize()
+12/3/2026 6:04:32 PMSystem.InvalidOperationException: Handle is not initialized.
+   at System.WeakReference`1.set_Target(T value)
+   at Microsoft.Data.Sqlite.SqliteConnectionInternal.Deactivate()
+   at Microsoft.Data.Sqlite.SqliteConnectionPool.Return(SqliteConnectionInternal connection)
+   at Microsoft.Data.Sqlite.SqliteConnectionInternal.Close()
+   at Microsoft.Data.Sqlite.SqliteConnection.Close()
+   at SeniorDesignProject.DatabaseTool.Finalize()

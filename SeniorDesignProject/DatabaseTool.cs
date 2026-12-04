@@ -18,15 +18,10 @@ namespace SeniorDesignProject
         private string tableName;
         private bool delete = false;
 
-
         // An overloaded constructor meant to be called at the creation of a database
         public DatabaseTool(string DatabaseName)
         {
             tableName = DatabaseName;
-
-
-
-
 
             string databaseFolder = Path.Combine(
             Directory.GetParent(
@@ -50,11 +45,6 @@ namespace SeniorDesignProject
                 $"Data Source={databasePath}"
             );
 
-
-
-
-
-
             try
             {
                 dbConnection.Open();
@@ -70,8 +60,6 @@ namespace SeniorDesignProject
                 {
                     Console.WriteLine("Connected to existing database: " + DatabaseName);
                 }
-
-
             }
             catch (Exception error)
             {
@@ -81,9 +69,6 @@ namespace SeniorDesignProject
 
                 throw;
             }
-
-
-
         }
 
         ~DatabaseTool()
