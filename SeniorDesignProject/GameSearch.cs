@@ -47,6 +47,9 @@ namespace SeniorDesignProject
 
             lastImg.Click += (s, e) => StepImage(-1);
 
+            gameArt.Image = ImageLoader.Placeholder(); // Cover art placeholder
+            gameImg.Image = ImageLoader.ImagePlaceholder(); // Game image placeholder
+
             if (gameImg.Image != null) _images.Add(gameImg.Image);
             ShowCurrentImage();
         }
@@ -73,6 +76,7 @@ namespace SeniorDesignProject
             }
 
             _images.Clear();
+
             foreach (string path in game.ScreenshotPaths)
             {
                 Image shot = ImageLoader.TryLoad(path);
@@ -83,7 +87,8 @@ namespace SeniorDesignProject
             }
             if (_images.Count == 0 && gameImg.Image != null)
             {
-                _images.Add(gameImg.Image);
+                //_images.Add(ImageLoader.Placeholder());
+                _images.Add(ImageLoader.ImagePlaceholder());
             }
 
             _imageIndex = 0;

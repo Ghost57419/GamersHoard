@@ -258,6 +258,24 @@ namespace SeniorDesignProject
     // Loads an image file
     internal static class ImageLoader
     {
+        private static Image _coverPlaceholder;
+        private static Image _imgPlaceholder;
+
+        public static Image Placeholder()
+        {
+            if (_coverPlaceholder == null)
+                _coverPlaceholder = Properties.Resources.CoverArtPlaceholder;
+
+            return _coverPlaceholder;
+        }
+
+        public static Image ImagePlaceholder()
+        {
+            if (_imgPlaceholder == null)
+                _imgPlaceholder = Properties.Resources.ImagePlaceholder;
+
+            return _imgPlaceholder;
+        }
         public static Image TryLoad(string path)
         {
             if (string.IsNullOrWhiteSpace(path))

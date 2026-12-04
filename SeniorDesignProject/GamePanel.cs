@@ -29,6 +29,9 @@ namespace SeniorDesignProject
         {
             InitializeComponent();
 
+            // Placeholder image applied in case image cannot be found later
+            gameArt.Image = ImageLoader.Placeholder();
+
             this.AutoScaleMode = AutoScaleMode.None; // Disabled so proportions can be set below
 
             ApplyTheme();
