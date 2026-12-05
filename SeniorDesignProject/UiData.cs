@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Net.Http;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
@@ -279,6 +280,24 @@ namespace SeniorDesignProject
             {
                 if (!System.IO.File.Exists(path))
                 {
+                    // Check if the path is something like a URL instead
+                    if (Uri.TryCreate(path, UriKind.Absolute, out Uri uri) &&
+                    (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps))
+                    {
+                        using (HttpClient client = new HttpClient())
+                        {
+                            byte[] imageData = client.GetByteArrayAsync(uri)
+                                                        .GetAwaiter()
+                                                        .GetResult();
+
+                            using (MemoryStream ms = new MemoryStream(imageData))
+                            using (Image img = Image.FromStream(ms))
+                            {
+                                return new Bitmap(img);
+                            }
+                        }
+                    }
+
                     return null;
                 }
 
