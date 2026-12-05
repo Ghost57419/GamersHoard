@@ -36,8 +36,8 @@
             this.serNav = new System.Windows.Forms.TextBox();
             this.button1 = new System.Windows.Forms.Button();
             this.GameDisplayPnl = new System.Windows.Forms.Panel();
-            this.serRec = new System.Windows.Forms.TextBox();
             this.progressBar1 = new System.Windows.Forms.ProgressBar();
+            this.serRec = new System.Windows.Forms.TextBox();
             ((System.ComponentModel.ISupportInitialize)(this.splitContainer1)).BeginInit();
             this.splitContainer1.Panel1.SuspendLayout();
             this.splitContainer1.Panel2.SuspendLayout();
@@ -130,10 +130,21 @@
             // 
             this.GameDisplayPnl.Controls.Add(this.progressBar1);
             this.GameDisplayPnl.Location = new System.Drawing.Point(22, 50);
-            this.GameDisplayPnl.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.GameDisplayPnl.Margin = new System.Windows.Forms.Padding(2);
             this.GameDisplayPnl.Name = "GameDisplayPnl";
             this.GameDisplayPnl.Size = new System.Drawing.Size(578, 377);
             this.GameDisplayPnl.TabIndex = 4;
+            // 
+            // progressBar1
+            // 
+            this.progressBar1.Location = new System.Drawing.Point(41, 160);
+            this.progressBar1.MarqueeAnimationSpeed = 50;
+            this.progressBar1.Name = "progressBar1";
+            this.progressBar1.Size = new System.Drawing.Size(499, 23);
+            this.progressBar1.Style = System.Windows.Forms.ProgressBarStyle.Marquee;
+            this.progressBar1.TabIndex = 0;
+            this.progressBar1.Visible = false;
+            this.progressBar1.Click += new System.EventHandler(this.progressBar1_Click);
             // 
             // serRec
             // 
@@ -142,15 +153,6 @@
             this.serRec.Size = new System.Drawing.Size(222, 20);
             this.serRec.TabIndex = 3;
             this.serRec.Text = "Search Recommendations..";
-            // 
-            // progressBar1
-            // 
-            this.progressBar1.Location = new System.Drawing.Point(43, 210);
-            this.progressBar1.Name = "progressBar1";
-            this.progressBar1.Size = new System.Drawing.Size(499, 23);
-            this.progressBar1.Style = System.Windows.Forms.ProgressBarStyle.Marquee;
-            this.progressBar1.TabIndex = 0;
-            this.progressBar1.Visible = false;
             // 
             // MainScreenPreset
             // 

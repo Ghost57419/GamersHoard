@@ -720,6 +720,11 @@ namespace SeniorDesignProject
             _gameFlow.ResumeLayout();
         }
 
+        private void progressBar1_Click(object sender, EventArgs e)
+        {
+
+        }
+
         private void ClearDisplayedGames()
         {
             _gameFlow.SuspendLayout();
