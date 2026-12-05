@@ -32,7 +32,7 @@ namespace SeniorDesignProject
         private GameFilter _filter;
         private List<GameData> _games = new List<GameData>();
 
-        private monitor monitorObject = new monitor();
+        //private monitor monitorObject = new monitor();
         private AppHost host;
 
         // Shared intance of the data integration.
@@ -252,13 +252,16 @@ namespace SeniorDesignProject
                 if (e.KeyCode == Keys.Enter)
                 {
                     e.SuppressKeyPress = true;
-
+                    progressBar1.Visible = true;
+                    ClearDisplayedGames();
+                    
                     string search = SearchText(serRec, RecPlaceholder);
 
                     if (!string.IsNullOrWhiteSpace(search))
                     {
                         try
                         {
+                            
                             // Retrieve the AppHost.
                             host = FindForm() as AppHost;
 
@@ -324,13 +327,17 @@ namespace SeniorDesignProject
                             }
 
                             // Refresh the displayed games.
+                            progressBar1.Visible = false;
                             LoadGames(null);
+
                         }
                         catch(Exception ex)
                         {
+                            progressBar1.Visible = false;
                             Console.WriteLine("Game search error: " + ex.Message);
                         }
                     }
+                    progressBar1.Visible = false;
                 }
             };
         }
@@ -374,7 +381,8 @@ namespace SeniorDesignProject
             }
 
             // RAWG API key here.
-            string rawgAPIkey = "YOUR_RAWG_API_KEY";
+            string rawgAPIkey = "INSERT_RAWG_KEY_HERE";
+            // 
 
             // Create the RAWG service.
             RawgService rawgService = new RawgService(rawgAPIkey);
@@ -518,7 +526,7 @@ namespace SeniorDesignProject
             ResetSearchBox(serNav, NavPlaceholder);
 
             _activeLibrary = name;
-            DatabaseTool db = monitorObject.getOrCreateDatabase(name);
+            //DatabaseTool db = monitorObject.getOrCreateDatabase(name);
             //monitorObject.addDatabase(db, name);
 
             RefreshLibraries();
@@ -708,6 +716,19 @@ namespace SeniorDesignProject
                     BackColor = Color.Transparent,
                     Margin = new Padding(12)
                 });
+            }
+
+            _gameFlow.ResumeLayout();
+        }
+
+        private void ClearDisplayedGames()
+        {
+            _gameFlow.SuspendLayout();
+
+            foreach (Control c in _gameFlow.Controls.Cast<Control>().ToList())
+            {
+                _gameFlow.Controls.Remove(c);
+                c.Dispose();
             }
 
             _gameFlow.ResumeLayout();

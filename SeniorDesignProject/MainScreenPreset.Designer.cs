@@ -37,10 +37,12 @@
             this.button1 = new System.Windows.Forms.Button();
             this.GameDisplayPnl = new System.Windows.Forms.Panel();
             this.serRec = new System.Windows.Forms.TextBox();
+            this.progressBar1 = new System.Windows.Forms.ProgressBar();
             ((System.ComponentModel.ISupportInitialize)(this.splitContainer1)).BeginInit();
             this.splitContainer1.Panel1.SuspendLayout();
             this.splitContainer1.Panel2.SuspendLayout();
             this.splitContainer1.SuspendLayout();
+            this.GameDisplayPnl.SuspendLayout();
             this.SuspendLayout();
             // 
             // splitContainer1
@@ -49,7 +51,6 @@
             this.splitContainer1.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.splitContainer1.Dock = System.Windows.Forms.DockStyle.Fill;
             this.splitContainer1.Location = new System.Drawing.Point(0, 0);
-            this.splitContainer1.Margin = new System.Windows.Forms.Padding(6);
             this.splitContainer1.Name = "splitContainer1";
             // 
             // splitContainer1.Panel1
@@ -66,37 +67,33 @@
             this.splitContainer1.Panel2.Controls.Add(this.GameDisplayPnl);
             this.splitContainer1.Panel2.Controls.Add(this.serRec);
             this.splitContainer1.Panel2.Paint += new System.Windows.Forms.PaintEventHandler(this.splitContainer1_Panel2_Paint);
-            this.splitContainer1.Size = new System.Drawing.Size(1600, 865);
-            this.splitContainer1.SplitterDistance = 344;
-            this.splitContainer1.SplitterWidth = 8;
+            this.splitContainer1.Size = new System.Drawing.Size(800, 450);
+            this.splitContainer1.SplitterDistance = 172;
             this.splitContainer1.TabIndex = 0;
             // 
             // databaseContainer
             // 
             this.databaseContainer.AutoScroll = true;
             this.databaseContainer.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.databaseContainer.Location = new System.Drawing.Point(24, 73);
-            this.databaseContainer.Margin = new System.Windows.Forms.Padding(6);
+            this.databaseContainer.Location = new System.Drawing.Point(12, 38);
             this.databaseContainer.Name = "databaseContainer";
-            this.databaseContainer.Size = new System.Drawing.Size(290, 470);
+            this.databaseContainer.Size = new System.Drawing.Size(146, 245);
             this.databaseContainer.TabIndex = 5;
             // 
             // btnAdvSer
             // 
-            this.btnAdvSer.Location = new System.Drawing.Point(22, 671);
-            this.btnAdvSer.Margin = new System.Windows.Forms.Padding(6);
+            this.btnAdvSer.Location = new System.Drawing.Point(11, 349);
             this.btnAdvSer.Name = "btnAdvSer";
-            this.btnAdvSer.Size = new System.Drawing.Size(200, 67);
+            this.btnAdvSer.Size = new System.Drawing.Size(100, 35);
             this.btnAdvSer.TabIndex = 4;
             this.btnAdvSer.Text = "Advanced Search";
             this.btnAdvSer.UseVisualStyleBackColor = true;
             // 
             // btnNewLib
             // 
-            this.btnNewLib.Location = new System.Drawing.Point(24, 750);
-            this.btnNewLib.Margin = new System.Windows.Forms.Padding(6);
+            this.btnNewLib.Location = new System.Drawing.Point(12, 390);
             this.btnNewLib.Name = "btnNewLib";
-            this.btnNewLib.Size = new System.Drawing.Size(200, 67);
+            this.btnNewLib.Size = new System.Drawing.Size(100, 35);
             this.btnNewLib.TabIndex = 3;
             this.btnNewLib.Text = "+ New Library";
             this.btnNewLib.UseVisualStyleBackColor = true;
@@ -104,10 +101,9 @@
             // 
             // btnHome
             // 
-            this.btnHome.Location = new System.Drawing.Point(24, 592);
-            this.btnHome.Margin = new System.Windows.Forms.Padding(6);
+            this.btnHome.Location = new System.Drawing.Point(12, 308);
             this.btnHome.Name = "btnHome";
-            this.btnHome.Size = new System.Drawing.Size(202, 67);
+            this.btnHome.Size = new System.Drawing.Size(101, 35);
             this.btnHome.TabIndex = 2;
             this.btnHome.Text = "Home";
             this.btnHome.UseVisualStyleBackColor = true;
@@ -115,53 +111,61 @@
             // 
             // serNav
             // 
-            this.serNav.Location = new System.Drawing.Point(24, 23);
-            this.serNav.Margin = new System.Windows.Forms.Padding(6);
+            this.serNav.Location = new System.Drawing.Point(12, 12);
             this.serNav.Name = "serNav";
-            this.serNav.Size = new System.Drawing.Size(196, 31);
+            this.serNav.Size = new System.Drawing.Size(100, 20);
             this.serNav.TabIndex = 1;
             this.serNav.Text = "Search..";
             // 
             // button1
             // 
-            this.button1.Location = new System.Drawing.Point(256, 17);
-            this.button1.Margin = new System.Windows.Forms.Padding(6);
+            this.button1.Location = new System.Drawing.Point(128, 9);
             this.button1.Name = "button1";
-            this.button1.Size = new System.Drawing.Size(58, 42);
+            this.button1.Size = new System.Drawing.Size(29, 22);
             this.button1.TabIndex = 0;
             this.button1.Text = "<";
             this.button1.UseVisualStyleBackColor = true;
             // 
             // GameDisplayPnl
             // 
-            this.GameDisplayPnl.Location = new System.Drawing.Point(44, 96);
+            this.GameDisplayPnl.Controls.Add(this.progressBar1);
+            this.GameDisplayPnl.Location = new System.Drawing.Point(22, 50);
+            this.GameDisplayPnl.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.GameDisplayPnl.Name = "GameDisplayPnl";
-            this.GameDisplayPnl.Size = new System.Drawing.Size(1156, 725);
+            this.GameDisplayPnl.Size = new System.Drawing.Size(578, 377);
             this.GameDisplayPnl.TabIndex = 4;
             // 
             // serRec
             // 
-            this.serRec.Location = new System.Drawing.Point(408, 28);
-            this.serRec.Margin = new System.Windows.Forms.Padding(6);
+            this.serRec.Location = new System.Drawing.Point(204, 15);
             this.serRec.Name = "serRec";
-            this.serRec.Size = new System.Drawing.Size(440, 31);
+            this.serRec.Size = new System.Drawing.Size(222, 20);
             this.serRec.TabIndex = 3;
             this.serRec.Text = "Search Recommendations..";
             // 
+            // progressBar1
+            // 
+            this.progressBar1.Location = new System.Drawing.Point(43, 210);
+            this.progressBar1.Name = "progressBar1";
+            this.progressBar1.Size = new System.Drawing.Size(499, 23);
+            this.progressBar1.Style = System.Windows.Forms.ProgressBarStyle.Marquee;
+            this.progressBar1.TabIndex = 0;
+            this.progressBar1.Visible = false;
+            // 
             // MainScreenPreset
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(12F, 25F);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.Controls.Add(this.splitContainer1);
-            this.Margin = new System.Windows.Forms.Padding(6);
             this.Name = "MainScreenPreset";
-            this.Size = new System.Drawing.Size(1600, 865);
+            this.Size = new System.Drawing.Size(800, 450);
             this.splitContainer1.Panel1.ResumeLayout(false);
             this.splitContainer1.Panel1.PerformLayout();
             this.splitContainer1.Panel2.ResumeLayout(false);
             this.splitContainer1.Panel2.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.splitContainer1)).EndInit();
             this.splitContainer1.ResumeLayout(false);
+            this.GameDisplayPnl.ResumeLayout(false);
             this.ResumeLayout(false);
 
         }
@@ -177,6 +181,7 @@
         private System.Windows.Forms.Button btnAdvSer;
         private System.Windows.Forms.Panel databaseContainer;
         private System.Windows.Forms.Panel GameDisplayPnl;
+        private System.Windows.Forms.ProgressBar progressBar1;
     }
 }
 

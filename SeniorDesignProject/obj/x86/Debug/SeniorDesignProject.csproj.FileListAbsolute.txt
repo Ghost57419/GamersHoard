@@ -182,7 +182,6 @@ C:\Users\thega\Desktop\GamersHoard\SeniorDesignProject\obj\x86\Debug\SeniorDesig
 C:\Users\thega\Desktop\GamersHoard\SeniorDesignProject\obj\x86\Debug\SeniorDesignProject.gamePanel.resources
 C:\Users\thega\Desktop\GamersHoard\SeniorDesignProject\obj\x86\Debug\SeniorDesignProject.GameSearch.resources
 C:\Users\thega\Desktop\GamersHoard\SeniorDesignProject\obj\x86\Debug\SeniorDesignProject.MainScreenPreset.resources
-C:\Users\thega\Desktop\GamersHoard\SeniorDesignProject\obj\x86\Debug\SeniorDesignProject.MainScreen.resources
 C:\Users\thega\Desktop\GamersHoard\SeniorDesignProject\obj\x86\Debug\SeniorDesignProject.Properties.Resources.resources
 C:\Users\thega\Desktop\GamersHoard\SeniorDesignProject\obj\x86\Debug\SeniorDesignProject.csproj.GenerateResource.cache
 C:\Users\thega\Desktop\GamersHoard\SeniorDesignProject\obj\x86\Debug\SeniorDesignProject.csproj.CoreCompileInputs.cache

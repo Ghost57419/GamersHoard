@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using Microsoft.Data.Sqlite;
+using System.Diagnostics;
 // GamersHoard\SeniorDesignProject\bin\x64\Debug
 // File location to error logging and location of database
 
@@ -42,7 +43,7 @@ namespace SeniorDesignProject
 
             // Connect to database
             dbConnection = new SqliteConnection(
-                $"Data Source={databasePath}"
+                $"Data Source={databasePath};Pooling=False"
             );
 
             try
@@ -58,7 +59,16 @@ namespace SeniorDesignProject
                 }
                 else
                 {
-                    Console.WriteLine("Connected to existing database: " + DatabaseName);
+                    StackTrace stackTrace = new StackTrace(true);
+
+                    Console.WriteLine("==================================");
+                    Console.WriteLine("DATABASE CONSTRUCTOR CALLED");
+                    Console.WriteLine("Database Name: " + DatabaseName);
+                    Console.WriteLine("Call Stack:");
+
+                    Console.WriteLine(stackTrace.ToString());
+
+                    Console.WriteLine("==================================");
                 }
             }
             catch (Exception error)
@@ -71,25 +81,6 @@ namespace SeniorDesignProject
             }
         }
 
-        ~DatabaseTool()
-        {
-            //dbConnection?.Dispose();
-            if (delete == false)
-            {
-                try
-                {
-                    dbConnection.Close();
-                }
-                catch (Exception error)
-                {
-                    logInfo(DateTime.Now.ToString() + error.ToString());
-                }
-            }
-            else
-            {
-                deleteDatabase();
-            }
-        }
 
         private void createTable(string databaseName)
         {
@@ -188,12 +179,43 @@ namespace SeniorDesignProject
         // Might want a safety net to stop possible malicious code
         public void deleteDatabase()
         {
-            string commandDelete = $"DROP TABLE IF EXISTS {tableName};";
+            //string commandDelete = $"DROP TABLE IF EXISTS {tableName};";
 
-            using (SqliteCommand cmd = new SqliteCommand(commandDelete, dbConnection))
+            //using (SqliteCommand cmd = new SqliteCommand(commandDelete, dbConnection))
+            //{
+            //    cmd.ExecuteNonQuery();
+            //}
+
+            string databaseFolder = Path.Combine(
+            Directory.GetParent(
+                AppDomain.CurrentDomain.BaseDirectory
+                ).Parent.FullName,
+            "Databases"
+            );
+
+
+            // Construct database file path
+            string databasePath = Path.Combine(
+                databaseFolder,
+                $"{tableName}.db"
+            );
+
+            if (dbConnection != null)
             {
-                cmd.ExecuteNonQuery();
+                dbConnection.Close();
+                dbConnection.Dispose();
+                dbConnection = null;
             }
+
+            try
+            {
+                File.Delete(databasePath);
+            }
+            catch 
+            { 
+                logInfo("Failed to delete database: " + databasePath); 
+            }
+
 
         }
 
