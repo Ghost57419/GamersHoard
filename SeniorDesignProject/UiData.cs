@@ -40,13 +40,6 @@ namespace SeniorDesignProject
             return string.Equals(Name, other.Name, StringComparison.OrdinalIgnoreCase)
                 && string.Equals(Store, other.Store, StringComparison.OrdinalIgnoreCase);
         }
-
-        public override int GetHashCode()
-        {
-            string n = (Name ?? "").ToLowerInvariant();
-            string s = (Store ?? "").ToLowerInvariant();
-            return n.GetHashCode() ^ (s.GetHashCode() * 31);
-        }
     }
 
     // Named game lists displayed on sidebar
@@ -58,6 +51,8 @@ namespace SeniorDesignProject
         public List<GameInstance> instances;
         private DatabaseTool db;
         public monitor objectMon;
+
+        // Creates a library and loads its saved games
         public LibraryData(string name, ref monitor monitorObject, int indexCount)
         {
             objectMon = monitorObject;
