@@ -382,7 +382,6 @@ namespace SeniorDesignProject
 
             // RAWG API key here.
             string rawgAPIkey = "INSERT_RAWG_KEY_HERE";
-            // 
 
             // Create the RAWG service.
             RawgService rawgService = new RawgService(rawgAPIkey);

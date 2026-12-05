@@ -141,35 +141,24 @@ namespace SeniorDesignProject
                 Name = "Deus Ex (2000)",
                 Store = "Steam",
                 Price = 4.99m,
-                Description = "Really good game",
-                CoverPath = "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/10/header.jpg?t=1745368572"
+                Description = "The year is 2052. The world's economies are close to collapse and the gap between the insanely wealthy and the desperately poor grows ever wider. Worst of all, an ages old conspiracy bent on world domination has decided that the time is right to emerge from the shadows and take control.",
+                CoverPath = "res:deusExcover",
+                ScreenshotPaths = { "res:deusExshot1", "res:deusExshot2", "res:deusExshot3" }
             };
 
             GameData gta = new GameData
             {
-                Name = "GTA VI",
+                Name = "GTA V",
                 Store = "GameStop",
-                Price = 79.99m,
-                Description = "A big big game with a mature rating"
-            };
-
-            GameData yoMama = new GameData
-            {
-                Name = "Yo mama",
-                Store = "Fanatical",
-                Price = 0.69m,
-                Description = "A good price"
+                Price = 19.99m,
+                Description = "Grand Theft Auto V for PC offers players the option to explore the award-winning world of Los Santos and Blaine County in resolutions of up to 4k and beyond, as well as the chance to experience the game running at 60 frames per second.",
+                CoverPath = "res:gtaVcover",
+                ScreenshotPaths = { "res:gtaVshot1", "res:gtaVshot2", "res:gtaVshot3" }
             };
 
             // Add games to catalog
             Catalog.Add(deusEx);
             Catalog.Add(gta);
-            Catalog.Add(yoMama);
-
-            //// Adding games to libraries
-            //favorites.addData(deusEx, monitorObject);
-            //favorites.addData(gta, monitorObject);
-            //wishlist.addData(yoMama, monitorObject);
 
             // Check monitor for any additional databases
             for (int i = 0; i < monitorObject.databases.Count; i++)
@@ -283,6 +272,9 @@ namespace SeniorDesignProject
                 return null;
             }
 
+            if (path.StartsWith("res:", StringComparison.OrdinalIgnoreCase))
+                return LoadResource(path.Substring(4).Trim());
+
             try
             {
                 if (!System.IO.File.Exists(path))
@@ -295,6 +287,21 @@ namespace SeniorDesignProject
                 {
                     return new Bitmap(img);
                 }
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        // Loads an image stored in resources.resx
+        // Similar to placeholder but used for demonstration purposes
+        private static Image LoadResource(string name)
+        {
+            try
+            {
+                Image img = Properties.Resources.ResourceManager.GetObject(name) as Image;
+                return img == null ? null : new Bitmap(img);
             }
             catch
             {
@@ -467,7 +474,6 @@ namespace SeniorDesignProject
             return false;
         }
     }
-
 
     internal static class Dialogs
     {
