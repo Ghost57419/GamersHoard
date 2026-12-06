@@ -360,7 +360,7 @@ namespace SeniorDesignProject
 
 
                             // Load and render the game cards.
-                            await LoadGames(null);
+                            await LoadGames(_activeLibrary);
 
                             // Display the completed game cards.
                             //GameDisplayPnl.Visible = true;
@@ -603,6 +603,7 @@ namespace SeniorDesignProject
         private async void Library_Selected(object sender, EventArgs e)
         {
             databaseInstance clicked = (databaseInstance)sender;
+            ResetSearchBox(serNav, NavPlaceholder);
             _activeLibrary = clicked.DatabaseName;
 
             foreach (databaseInstance entry in
@@ -680,6 +681,8 @@ namespace SeniorDesignProject
         // Load games for current view
         private async Task LoadGames(string library)
         {
+            ResetSearchBox(serNav, NavPlaceholder);
+            ResetSearchBox(serRec, RecPlaceholder);
             progressBar1.Visible = true;
             progressBar1.BringToFront();
 

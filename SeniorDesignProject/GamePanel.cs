@@ -314,10 +314,10 @@ namespace SeniorDesignProject
             _tip.Show(message, _addButton, 0, -_addButton.Height, 1500);
 
             // Redraw main screen after click is finshed by user
-            this.BeginInvoke(new Action(() =>
-            {
-                if (LibraryChanged != null) LibraryChanged(this, EventArgs.Empty);
-            }));
+            //this.BeginInvoke(new Action(() =>
+            //{
+            //    if (LibraryChanged != null) LibraryChanged(this, EventArgs.Empty);
+            //}));
         }
 
         // View details button functionality
