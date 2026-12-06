@@ -251,7 +251,7 @@ namespace SeniorDesignProject
             if (_coverPlaceholder == null)
                 _coverPlaceholder = Properties.Resources.CoverArtPlaceholder;
 
-            return _coverPlaceholder;
+            return new Bitmap(_coverPlaceholder);
         }
 
         public static Image ImagePlaceholder()
@@ -259,7 +259,7 @@ namespace SeniorDesignProject
             if (_imgPlaceholder == null)
                 _imgPlaceholder = Properties.Resources.ImagePlaceholder;
 
-            return _imgPlaceholder;
+            return new Bitmap(_imgPlaceholder);
         }
         public static Image TryLoad(string path)
         {

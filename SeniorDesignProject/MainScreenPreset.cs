@@ -287,6 +287,7 @@ namespace SeniorDesignProject
                     {
                         try
                         {
+                            //progressBar1.Visible = true;
                             // Retrieve the AppHost.
                             host = FindForm() as AppHost;
 
@@ -307,10 +308,15 @@ namespace SeniorDesignProject
 
                             // Retrieve the permanent GameIDs mathcing the search.
                             List<int> gameIDs = dataIntegration.SearchCatalog(search).Take(20).ToList();
-
+                            GameDisplayPnl.Visible = false;
+                            progressBar1.Visible = true;
                             // Read each integrated game using its permanent GameID
-                            foreach(int gameID in gameIDs)
+                            foreach (int gameID in gameIDs)
                             {
+                                // Refresh the displayed games.
+                                //GameDisplayPnl.Visible = false;
+                                //progressBar1.Visible = true;
+
                                 GameInstance gameObject = jsonReader.GetGame(gameID);
 
                                 // Skip games that could not be loaded
@@ -351,28 +357,28 @@ namespace SeniorDesignProject
                                 }
                             }
 
-                            // Refresh the displayed games.
-                            GameDisplayPnl.Visible = false;
+
 
                             // Load and render the game cards.
-                            LoadGames(null);
+                            await LoadGames(null);
 
                             // Display the completed game cards.
-                            GameDisplayPnl.Visible = true;
-                            GameDisplayPnl.Refresh();
+                            //GameDisplayPnl.Visible = true;
+                            //GameDisplayPnl.Refresh();
 
                         }
                         catch(Exception ex)
                         {
-                            progressBar1.Visible = false;
+                            //progressBar1.Visible = false;
                             Console.WriteLine("Game search error: " + ex.Message);
                         }
                         finally
                         {
-                            // Make sure the game display is visible.
-                            GameDisplayPnl.Visible = true;
+                            
 
-                            // Hide the progress bar when the search finsihes.
+                            serRec.Enabled = true;
+                            databaseContainer.Enabled = true;
+
                             progressBar1.Visible = false;
                         }
                     }
@@ -423,7 +429,8 @@ namespace SeniorDesignProject
             }
 
             // RAWG API key here.
-            string rawgAPIkey = "f3fe4b846f884541acd648c4ec5c5724";
+            string rawgAPIkey = "TEMP";
+            // f3fe4b846f884541acd648c4ec5c5724
 
             // Create the RAWG service.
             RawgService rawgService = new RawgService(rawgAPIkey);
@@ -514,7 +521,7 @@ namespace SeniorDesignProject
         }
 
         // Advanced search button functionality
-        private void btnAdvSer_Click(object sender, EventArgs e)
+        private async void btnAdvSer_Click(object sender, EventArgs e)
         {
             using (AdvancedSearchForm dialog = new AdvancedSearchForm(_filter))
             {
@@ -527,7 +534,7 @@ namespace SeniorDesignProject
                 // new filter from advanced search is saved and games on screen updated
                 _filter = dialog.Filter;
                 UpdateAdvancedButton();
-                RenderGames();
+                await RenderGamesAsync();
             }
         }
 
@@ -547,7 +554,7 @@ namespace SeniorDesignProject
         }
 
         // New library button is clicked
-        private void button2_Click(object sender, EventArgs e) 
+        private async void button2_Click(object sender, EventArgs e) 
         {
             // Show window for user to type a name
             string name = Dialogs.Prompt(FindForm(), "New Library", "Library name:");
@@ -588,25 +595,24 @@ namespace SeniorDesignProject
             //monitorObject.addDatabase(db, name);
 
             RefreshLibraries();
-            LoadGames(name);
+            await LoadGames(name);
             //DatabaseTool db = new DatabaseTool("games");
         }
 
         // A library in the sidebar is clicked by user
-        private void Library_Selected(object sender, EventArgs e)
+        private async void Library_Selected(object sender, EventArgs e)
         {
-            // Clicked library and its name
             databaseInstance clicked = (databaseInstance)sender;
             _activeLibrary = clicked.DatabaseName;
 
-            // Highlight clicked library
-            foreach (databaseInstance entry in 
+            foreach (databaseInstance entry in
                 databaseContainer.Controls.OfType<databaseInstance>())
             {
                 entry.IsActive = entry == clicked;
             }
 
-            LoadGames(_activeLibrary);
+            await LoadGames(_activeLibrary);
+
         }
 
         // Refresh library list in sidebar after filtered search
@@ -622,6 +628,7 @@ namespace SeniorDesignProject
 
             // Pause drawing of libraries while making new list so it doesnt flicker
             databaseContainer.SuspendLayout();
+            //progressBar1.ResumeLayout();
 
             // Get rid of old entires bu disposing them
             foreach (Control c in databaseContainer.Controls.Cast<Control>().ToList())
@@ -671,69 +678,101 @@ namespace SeniorDesignProject
         }
 
         // Load games for current view
-        private void LoadGames(string library)
+        private async Task LoadGames(string library)
         {
-            if (library == null)
+            progressBar1.Visible = true;
+            progressBar1.BringToFront();
+
+            try
             {
-                _games = UiData.AllGames();
+                // Give the progress bar time to start animating.
+                await Task.Delay(50);
+
+                if (library == null)
+                {
+                    _games = UiData.AllGames();
+                }
+                else
+                {
+                    LibraryData lib = UiData.Find(library);
+
+                    _games = lib != null
+                        ? lib.Games.ToList()
+                        : new List<GameData>();
+                }
+
+                // Show the panel so cards can appear as they are created.
+                GameDisplayPnl.Visible = true;
+
+                await RenderGamesAsync();
             }
-            else
+            finally
             {
-                LibraryData lib = UiData.Find(library);
-                _games = lib != null ? lib.Games.ToList() : new List<GameData>();
+                //GameDisplayPnl.Visible = true;
+                progressBar1.Visible = false;
             }
 
-            RenderGames();
+
         }
 
         // Applies search box and filter 
         // Rebuild game cards from loaded games
-        private void RenderGames()
+        private async Task RenderGamesAsync()
         {
-            string search = SearchText(serRec, RecPlaceholder);
-            
-            // Show games containing search text
-            List<GameData> shown = _games
-                .Where(g => search.Length == 0 ||
-                (g.Name != null && g.Name.IndexOf(search,
-                StringComparison.OrdinalIgnoreCase) >= 0))
-                .Where(g => _filter == null || _filter.Matches(g))
-                .ToList();
 
-            // Pause drawing while cards rebuilt to avoid flicker
-            _gameFlow.SuspendLayout();
-
-            // Remove and dispose old cards
-            foreach (Control c in _gameFlow.Controls.Cast<Control>().ToList())
+            try
             {
-                _gameFlow.Controls.Remove(c);
-                c.Dispose();
-            }
+                string search = SearchText(serRec, RecPlaceholder);
 
-            // Create game cards for each game
-            foreach (GameData game in shown)
-            {
-                gamePanel card = new gamePanel();
-                card.LibraryChanged += (s, e) => LoadGames(_activeLibrary);
-                card.Margin = new Padding(6);
-                card.SetGame(game);
-                _gameFlow.Controls.Add(card);
-            }
+                List<GameData> shown = _games
+                    .Where(g => search.Length == 0 ||
+                        (g.Name != null && g.Name.IndexOf(
+                            search, StringComparison.OrdinalIgnoreCase) >= 0))
+                    .Where(g => _filter == null || _filter.Matches(g))
+                    .ToList();
 
-            // If no games, show message
-            if (shown.Count == 0)
-            {
-                _gameFlow.Controls.Add(new Label
+                // Remove old cards.
+                foreach (Control c in _gameFlow.Controls.Cast<Control>().ToList())
                 {
-                    Text = _games.Count == 0 ? "No games in here yet." : "No games match search",
-                    AutoSize = true,
-                    ForeColor = Theme.TextMuted,
-                    BackColor = Color.Transparent,
-                    Margin = new Padding(12)
-                });
+                    _gameFlow.Controls.Remove(c);
+                    c.Dispose();
+                }
+
+                await Task.Yield();
+
+                int count = 0;
+
+                foreach (GameData game in shown)
+                {
+                    gamePanel card = new gamePanel();
+
+                    card.LibraryChanged += async (s, e) =>
+                        await LoadGames(_activeLibrary);
+
+                    card.Margin = new Padding(6);
+
+                    // Add the card immediately.
+                    await card.SetGameAsync(game);
+
+                    // Only display it after everything is ready
+                    _gameFlow.Controls.Add(card);
+
+                    count++;
+
+                    if (count % 5 == 0)
+                        await Task.Yield();
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Render error: " + ex);
+            }
+            finally
+            {
+                GameDisplayPnl.Visible = true;
+                GameDisplayPnl.Refresh();
             }
 
-            _gameFlow.ResumeLayout();
         }
 
         private void progressBar1_Click(object sender, EventArgs e)
@@ -756,7 +795,7 @@ namespace SeniorDesignProject
         }
 
         // Clear all search filters and show all ganes
-        private void btnHome_Click(object sender, EventArgs e) 
+        private async void btnHome_Click(object sender, EventArgs e) 
         {
             _activeLibrary = null;
             _filter = null;
@@ -767,7 +806,7 @@ namespace SeniorDesignProject
 
             UpdateAdvancedButton();
             RefreshLibraries();
-            LoadGames(null);
+            await LoadGames(null);
         }
 
         private void splitContainer1_Panel2_Paint(object sender, PaintEventArgs e) { }

@@ -148,28 +148,44 @@ namespace SeniorDesignProject
 
         // Sets text and image for a certain game
         // Called for each card created
-        internal void SetGame(GameData game)
+        internal async Task SetGameAsync(GameData game)
         {
-            // Remember game for view details and add button
             _game = game;
 
-            title.Text = game.Name; // Gmae name
-            //genre.Text = game.Store + " - " + game.Price.ToString("C");
+            title.Text = game.Name;
 
-            // Store and price of game
-            // When store blank, only price is shown
-            // When price is blank, show "No price listed"
-            genre.Text = game.Price > 0 ? (string.IsNullOrEmpty(game.Store) ? "" 
-                : game.Store + " - ")
-                + game.Price.ToString("C") 
+            genre.Text = game.Price > 0
+                ? (string.IsNullOrEmpty(game.Store) ? "" : game.Store + " - ")
+                    + game.Price.ToString("C")
                 : "No Price Listed";
 
-            // Use game cover image if it can be loaded
-            // If no cover image foundl placeholder is used
-            Image art = ImageLoader.TryLoad(game.CoverPath);
-            if (art != null)
+            // Hide image while loading
+            gameArt.Visible = false;
+
+            Image art = await Task.Run(() =>
+                ImageLoader.TryLoad(game.CoverPath));
+
+            if (IsDisposed || Disposing)
             {
-                gameArt.Image = art;
+                art?.Dispose();
+                return;
+            }
+
+            // Only use placeholder if no image was found
+            if (art == null)
+                art = ImageLoader.Placeholder();
+
+            Image oldImage = gameArt.Image;
+
+            gameArt.Image = art;
+
+            // Show image after loading
+            gameArt.Visible = true;
+
+            if (oldImage != null &&
+                oldImage != ImageLoader.Placeholder())
+            {
+                oldImage.Dispose();
             }
         }
 

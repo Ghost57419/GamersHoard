@@ -42,7 +42,6 @@
             this.splitContainer1.Panel1.SuspendLayout();
             this.splitContainer1.Panel2.SuspendLayout();
             this.splitContainer1.SuspendLayout();
-            this.GameDisplayPnl.SuspendLayout();
             this.SuspendLayout();
             // 
             // splitContainer1
@@ -64,6 +63,7 @@
             // 
             // splitContainer1.Panel2
             // 
+            this.splitContainer1.Panel2.Controls.Add(this.progressBar1);
             this.splitContainer1.Panel2.Controls.Add(this.GameDisplayPnl);
             this.splitContainer1.Panel2.Controls.Add(this.serRec);
             this.splitContainer1.Panel2.Paint += new System.Windows.Forms.PaintEventHandler(this.splitContainer1_Panel2_Paint);
@@ -128,7 +128,6 @@
             // 
             // GameDisplayPnl
             // 
-            this.GameDisplayPnl.Controls.Add(this.progressBar1);
             this.GameDisplayPnl.Location = new System.Drawing.Point(22, 50);
             this.GameDisplayPnl.Margin = new System.Windows.Forms.Padding(2);
             this.GameDisplayPnl.Name = "GameDisplayPnl";
@@ -137,7 +136,7 @@
             // 
             // progressBar1
             // 
-            this.progressBar1.Location = new System.Drawing.Point(41, 160);
+            this.progressBar1.Location = new System.Drawing.Point(54, 15);
             this.progressBar1.MarqueeAnimationSpeed = 50;
             this.progressBar1.Name = "progressBar1";
             this.progressBar1.Size = new System.Drawing.Size(499, 23);
@@ -167,7 +166,6 @@
             this.splitContainer1.Panel2.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.splitContainer1)).EndInit();
             this.splitContainer1.ResumeLayout(false);
-            this.GameDisplayPnl.ResumeLayout(false);
             this.ResumeLayout(false);
 
         }
