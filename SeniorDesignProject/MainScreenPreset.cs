@@ -306,7 +306,7 @@ namespace SeniorDesignProject
                             await dataIntegration.UpdateGameDataAsync();
 
                             // Retrieve the permanent GameIDs mathcing the search.
-                            List<int> gameIDs = dataIntegration.SearchCatalog(search);
+                            List<int> gameIDs = dataIntegration.SearchCatalog(search).Take(20).ToList();
 
                             // Read each integrated game using its permanent GameID
                             foreach(int gameID in gameIDs)
@@ -352,8 +352,14 @@ namespace SeniorDesignProject
                             }
 
                             // Refresh the displayed games.
-                            progressBar1.Visible = false;
+                            GameDisplayPnl.Visible = false;
+
+                            // Load and render the game cards.
                             LoadGames(null);
+
+                            // Display the completed game cards.
+                            GameDisplayPnl.Visible = true;
+                            GameDisplayPnl.Refresh();
 
                         }
                         catch(Exception ex)
@@ -361,8 +367,15 @@ namespace SeniorDesignProject
                             progressBar1.Visible = false;
                             Console.WriteLine("Game search error: " + ex.Message);
                         }
+                        finally
+                        {
+                            // Make sure the game display is visible.
+                            GameDisplayPnl.Visible = true;
+
+                            // Hide the progress bar when the search finsihes.
+                            progressBar1.Visible = false;
+                        }
                     }
-                    progressBar1.Visible = false;
                 }
             };
         }

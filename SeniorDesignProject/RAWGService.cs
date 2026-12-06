@@ -98,7 +98,6 @@ namespace SeniorDesignProject
         // Save the complete JSON response to a file.
         public async Task SaveGameDetailsAsync(int rawgID)
         {
-            string json = await GetGameDetailsAsync(rawgID);
 
             // Locate the project directory.
             DirectoryInfo projectDirectory =
@@ -115,6 +114,14 @@ namespace SeniorDesignProject
                 folderPath,
                 rawgID + ".json"
             );
+
+            // Check if the RAWG JSON file already exists.
+            if(File.Exists(filePath))
+            {
+                return;
+            }
+
+            string json = await GetGameDetailsAsync(rawgID);
 
             File.WriteAllText(filePath, json);
         }
