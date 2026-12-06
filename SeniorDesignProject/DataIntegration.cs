@@ -1164,10 +1164,17 @@ namespace SeniorDesignProject
 
         private GameCatalog LoadCatalog()
         {
+            // Check to see if the catalog is already loaded into memory.
+            if(catalog != null)
+            {
+                return catalog;
+            }
+
             // Create a new catalog if one does not exist.
             if (!File.Exists(catalogFilePath))
             {
-                return new GameCatalog();
+                catalog = new GameCatalog();
+                return catalog;
             }
 
             // Read the saved catalog.
@@ -1224,6 +1231,9 @@ namespace SeniorDesignProject
             {
                 savedCatalog.NextGameID = highestID + 1;
             }
+
+            // Store the catalog in memory.
+            catalog = savedCatalog;
 
             return savedCatalog;
         }
