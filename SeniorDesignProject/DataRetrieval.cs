@@ -875,8 +875,11 @@ namespace SeniorDesignProject
                     }
                 }
 
+                // Limit the search to downloding the first 20 missing JSON files.
+                List<SteamApp> appsToDownload = missingApps.Take(20).ToList();
+
                 // Download the detailed JSON for every matching application.
-                await DownloadSteamGames(missingApps);
+                await DownloadSteamGames(appsToDownload);
 
                 // Integrate any new or modified source files.
                 await dataIntegration.UpdateGameDataAsync();

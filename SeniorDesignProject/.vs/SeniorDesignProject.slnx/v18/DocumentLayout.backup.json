@@ -15,7 +15,7 @@
       "RelativeMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|solutionrelative:mainscreenpreset.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|c:\\dev\\gamershoard\\seniordesignproject\\apphost.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "AbsoluteMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|C:\\Dev\\GamersHoard\\SeniorDesignProject\\apphost.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
       "RelativeMoniker": "D:0:0:{27BCD17E-9DE0-4AA1-809E-D7C955BA7AC8}|SeniorDesignProject.csproj|solutionrelative:apphost.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
@@ -92,7 +92,7 @@
               "RelativeDocumentMoniker": "DataRetrieval.cs",
               "ToolTip": "C:\\Dev\\GamersHoard\\SeniorDesignProject\\DataRetrieval.cs",
               "RelativeToolTip": "DataRetrieval.cs",
-              "ViewState": "AgIAALUDAAAAAAAAAAArwMcDAAATAAAAAAAAAA==",
+              "ViewState": "AgIAAGEDAAAAAAAAAAD4v3EDAAA3AAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
               "WhenOpened": "2026-12-04T22:19:54.366Z",
               "EditorCaption": ""
@@ -119,8 +119,7 @@
               "RelativeToolTip": "AppHost.cs",
               "ViewState": "AgIAAAIAAAAAAAAAAAAuwBgAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-29T16:37:58.594Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-11-29T16:37:58.594Z"
             },
             {
               "$type": "Document",
@@ -132,8 +131,7 @@
               "RelativeToolTip": "MainScreenPreset.cs",
               "ViewState": "AgIAABkAAAAAAAAAAAAcwCkAAAA+AAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-30T19:59:36.87Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-11-30T19:59:36.87Z"
             },
             {
               "$type": "Document",
@@ -145,8 +143,7 @@
               "RelativeToolTip": "DataIntegration.cs",
               "ViewState": "AgIAAKwAAAAAAAAAAAAAAMkAAAAJAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-12-03T04:00:17.579Z",
-              "EditorCaption": ""
+              "WhenOpened": "2026-12-03T04:00:17.579Z"
             },
             {
               "$type": "Document",
