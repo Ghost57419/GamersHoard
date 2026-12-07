@@ -307,7 +307,7 @@ namespace SeniorDesignProject
                             await dataIntegration.UpdateGameDataAsync();
 
                             // Retrieve the permanent GameIDs mathcing the search.
-                            List<int> gameIDs = dataIntegration.SearchCatalog(search).Take(20).ToList();
+                            List<int> gameIDs = await dataIntegration.SearchCatalog(search, 20);
                             GameDisplayPnl.Visible = false;
                             progressBar1.Visible = true;
                             // Read each integrated game using its permanent GameID

@@ -27,18 +27,9 @@ namespace SeniorDesignProject
         public GameInstance GetGame(int gameID)
         {
             // Retrieve the integrated JSON file.
-            string jsonData = dataIntegration.ReadIntegratedGameJson(gameID);
+            IntegratedGameData gameData = dataIntegration.ReadIntegratedGameJson<IntegratedGameData>(gameID);
 
             // Check to see if the file was found.
-            if(string.IsNullOrWhiteSpace(jsonData))
-            {
-                return null;
-            }
-
-            // Convert the JSON into an IntegratedGameData object.
-            IntegratedGameData gameData = JsonConvert.DeserializeObject<IntegratedGameData>(jsonData);
-
-            // Check wheter the JSON was successfully converted.
             if(gameData == null)
             {
                 return null;

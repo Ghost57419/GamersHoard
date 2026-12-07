@@ -289,9 +289,9 @@ namespace SeniorDesignProject
                 }
 
                 // Displaying the retrieved information for testing purposes
-                Console.WriteLine("Title: " + game.GameSName);
-                Console.WriteLine("Price: $" + game.GameSPrice);
-                Console.WriteLine("----------------------");
+                // Console.WriteLine("Title: " + game.GameSName);
+                // Console.WriteLine("Price: $" + game.GameSPrice);
+                // Console.WriteLine("----------------------");
 
                 // Add product to the list.
                 products.Add(game);
@@ -739,12 +739,15 @@ namespace SeniorDesignProject
             // Check to see if a previously saved catalogue exists.
             if (File.Exists(catalogFilePath))
             {
-                // Read the saved JSON catalogue.
-                string json = File.ReadAllText(catalogFilePath);
+                List<SteamApp> savedApps;
 
-                // Convert the JSON into SteamApp objects.
-                List<SteamApp> savedApps =
-                    JsonConvert.DeserializeObject<List<SteamApp>>(json);
+                // Read the saved JSON catalogue directly from the file.
+                using (FileStream stream = File.OpenRead(catalogFilePath))
+                using (StreamReader textReader = new StreamReader(stream))
+                using (JsonTextReader jsonReader = new JsonTextReader(textReader))
+                {
+                    savedApps = JsonSerializer.CreateDefault().Deserialize<List<SteamApp>>(jsonReader);
+                }
 
                 // Check whether the catalogue was successfully loaded.
                 if (savedApps != null)
@@ -880,9 +883,6 @@ namespace SeniorDesignProject
 
                 // Download the detailed JSON for every matching application.
                 await DownloadSteamGames(appsToDownload);
-
-                // Integrate any new or modified source files.
-                await dataIntegration.UpdateGameDataAsync();
 
                 // Return the matching Steam applications after their downloads finish.
                 return matchingApps;

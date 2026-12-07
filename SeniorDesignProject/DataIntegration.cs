@@ -8,6 +8,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Newtonsoft.Json;
+using System.Runtime.InteropServices.WindowsRuntime;
 
 
 namespace SeniorDesignProject
@@ -96,6 +97,10 @@ namespace SeniorDesignProject
             Directory.CreateDirectory(RAWGDataDirectory);
             Directory.CreateDirectory(integratedDataDirectory);
             Directory.CreateDirectory(gamesDirectory);
+
+            // Load the catalog aand integration progress into memory.
+            catalog = LoadCatalog();
+            progress = LoadProgress();
         }
 
 
@@ -175,7 +180,7 @@ namespace SeniorDesignProject
         // Purpose: Reads an integrated game JSON file using its GameID.
         // ===============================================================
 
-        public string ReadIntegratedGameJson(int gameID)
+        public T ReadIntegratedGameJson<T>(int gameID)
         {
             // Wait until the integration process is available.
             integrationGate.Wait();
@@ -188,11 +193,15 @@ namespace SeniorDesignProject
                 // Check whether the file exists.
                 if (!File.Exists(filePath))
                 {
-                    return null;
+                    return default(T);
                 }
 
-                // Read and return the JSON data.
-                return File.ReadAllText(filePath);
+                using(FileStream stream = File.OpenRead(filePath))
+                using(StreamReader textReader = new StreamReader(stream))
+                using(JsonTextReader jsonReader = new JsonTextReader(textReader))
+                {
+                    return JsonSerializer.CreateDefault().Deserialize<T>(jsonReader);
+                }
             }
             finally
             {
@@ -213,11 +222,15 @@ namespace SeniorDesignProject
             string temporaryPath = filePath + ".tmp";
             string backupPath = filePath + ".bak";
 
-            // Convert the object into JSON.
-            string json = JsonConvert.SerializeObject(data, Formatting.Indented);
+            // Write the JSON directly to the temporary file.
+            using (FileStream stream = new FileStream(temporaryPath, FileMode.Create, FileAccess.Write, FileShare.None))
+            using (StreamWriter textWriter = new StreamWriter(stream))
+            using (JsonTextWriter jsonWriter = new JsonTextWriter(textWriter))
+            {
+                jsonWriter.Formatting = Formatting.Indented;
 
-            // Write the temporary file.
-            File.WriteAllText(temporaryPath, json);
+                JsonSerializer.CreateDefault().Serialize(jsonWriter, data);
+            }
 
             // Check whether the destination file already exists.
             if (File.Exists(filePath))
@@ -244,6 +257,20 @@ namespace SeniorDesignProject
             }
         }
 
+        // ===============================================================
+        // Section: Read JSON Object
+        // Purpose: Parses a JSON file directly from its file stream.
+        // ===============================================================
+
+        private JObject ReadJsonObject(string filePath)
+        {
+            using (FileStream stream = File.OpenRead(filePath))
+            using (StreamReader textReader = new StreamReader(stream))
+            using (JsonTextReader jsonReader = new JsonTextReader(textReader))
+            {
+                return JObject.Load(jsonReader);
+            }
+        }
 
         // ===============================================================
         // Section: Read Steam Game
@@ -252,9 +279,7 @@ namespace SeniorDesignProject
 
         private IntegratedGameData ReadSteamGame(string filePath)
         {
-            // Read and parse the JSON file.
-            string jsonData = File.ReadAllText(filePath);
-            JObject gameData = JObject.Parse(jsonData);
+            JObject gameData = ReadJsonObject(filePath);
 
             // Get the AppID from the filename.
             string gameID = Path.GetFileNameWithoutExtension(filePath);
@@ -294,6 +319,8 @@ namespace SeniorDesignProject
                 GameArt = (string)data["background"]
             };
 
+            Console.WriteLine("Integrating Steam Game: " + game.Name);
+
             return game;
         }
 
@@ -305,9 +332,7 @@ namespace SeniorDesignProject
 
         private IntegratedGameData ReadGameStopGame(string filePath)
         {
-            // Read and parse the JSON file.
-            string json = File.ReadAllText(filePath);
-            JObject data = JObject.Parse(json);
+            JObject data = ReadJsonObject(filePath);
 
             // Read the GameStop name and price.
             string GSname = (string)data["GameSName"];
@@ -344,6 +369,8 @@ namespace SeniorDesignProject
                 GameStopPrice = GSprice
             };
 
+            Console.WriteLine("Integrating GameStop Game: " + game.Name);
+
             return game;
         }
 
@@ -356,8 +383,7 @@ namespace SeniorDesignProject
         private IntegratedGameData ReadRawgGame(string filePath)
         {
             // Read and parse the JSON file.
-            string json = File.ReadAllText(filePath);
-            JObject data = JObject.Parse(json);
+            JObject data = ReadJsonObject(filePath);
 
             // Read the RAWG platforms.
             List<string> platforms = new List<string>();
@@ -388,6 +414,8 @@ namespace SeniorDesignProject
                 BackgroundImage = (string)data["background_image"],
                 Screenshot = (string)data["background_image_additional"]
             };
+
+            Console.WriteLine("Integrating RAWG information: " + game.Name);
 
             return game;
         }
@@ -1114,6 +1142,7 @@ namespace SeniorDesignProject
             foreach (IntegratedGameData game in mergedGames)
             {
                 CalculateGamePrices(game);
+                Console.WriteLine("Integrating files into: " + game.Name);
             }
 
             // Return the merged list.
@@ -1178,12 +1207,16 @@ namespace SeniorDesignProject
             }
 
             // Read the saved catalog.
-            string json = File.ReadAllText(catalogFilePath);
             GameCatalog savedCatalog;
 
             try
             {
-                savedCatalog = JsonConvert.DeserializeObject<GameCatalog>(json);
+                using(FileStream stream = File.OpenRead(catalogFilePath))
+                using(StreamReader textReader = new StreamReader(stream))
+                using(JsonTextReader jsonReader = new JsonTextReader(textReader))
+                {
+                    savedCatalog = JsonSerializer.CreateDefault().Deserialize<GameCatalog>(jsonReader);
+                }
             }
             catch (Exception ex)
             {
@@ -1257,19 +1290,31 @@ namespace SeniorDesignProject
 
         private IntegrationProgress LoadProgress()
         {
+            // Check whether progress is already loaded into memory.
+            if (progress != null)
+            {
+                return progress;
+            }
+
             // Create a new progress record if one does not exist.
             if (!File.Exists(progressFilePath))
             {
-                return new IntegrationProgress();
+                progress = new IntegrationProgress();
+                return progress;
             }
 
-            // Read the saved progress.
-            string json = File.ReadAllText(progressFilePath);
+            // Read the saved progress directly from the file.
             IntegrationProgress savedProgress;
 
             try
             {
-                savedProgress = JsonConvert.DeserializeObject<IntegrationProgress>(json);
+                using (FileStream stream = File.OpenRead(progressFilePath))
+                using (StreamReader textReader = new StreamReader(stream))
+                using (JsonTextReader jsonReader = new JsonTextReader(textReader))
+                {
+                    savedProgress = JsonSerializer.CreateDefault()
+                        .Deserialize<IntegrationProgress>(jsonReader);
+                }
             }
             catch (Exception ex)
             {
@@ -1279,7 +1324,7 @@ namespace SeniorDesignProject
                 );
             }
 
-            // Check whether the progress was successfully loaded.
+            // Check whether progress was successfully loaded.
             if (savedProgress == null)
             {
                 throw new InvalidDataException(
@@ -1293,7 +1338,10 @@ namespace SeniorDesignProject
                 savedProgress.ProcessedFiles = new List<ProcessedSourceFile>();
             }
 
-            return savedProgress;
+            // Store progress in memory.
+            progress = savedProgress;
+
+            return progress;
         }
 
 
@@ -1314,28 +1362,32 @@ namespace SeniorDesignProject
         // the IDs of games that match the requested name.
         // ===============================================================
 
-        public List<int> SearchCatalog(string searchTerm)
+        public async Task<List<int>> SearchCatalog(string searchTerm, int MaxResults)
         {
-            // Check whether the search input is empty.
-            if (string.IsNullOrWhiteSpace(searchTerm))
+            // Checking if search input is empty.
+            if(string.IsNullOrWhiteSpace(searchTerm) || MaxResults <= 0)
             {
                 return new List<int>();
             }
+            // Wait until the catalog is available in memory for search.
+            await integrationGate.WaitAsync();
 
-            // Load the catalog.
-            GameCatalog savedCatalog = LoadCatalog();
+            try
+            {
+                // Retrieve the catalog already loaded into memory.
+                GameCatalog savedCatalog = LoadCatalog();
 
-            // Normalize the search term.
-            string normalizedSearch = NormalizeGameName(searchTerm);
+                // Normalize the search term.
+                string normalizedSearch = NormalizeGameName(searchTerm);
 
-            // Locate games that match the search term.
-            return savedCatalog.Games
-                .Where(g => !string.IsNullOrWhiteSpace(g.NormalizedName) &&
-                            g.NormalizedName.IndexOf(
-                                normalizedSearch,
-                                StringComparison.OrdinalIgnoreCase) >= 0)
-                .Select(g => g.GameID)
-                .ToList();
+                // Locate the games that match the requested name.
+                return savedCatalog.Games.Where(g => !string.IsNullOrWhiteSpace(g.NormalizedName) && g.NormalizedName.IndexOf(normalizedSearch, StringComparison.OrdinalIgnoreCase) >= 0).Select(g => g.GameID).Take(MaxResults).ToList();
+            }
+            finally
+            {
+                // Release the catalog lock.
+                integrationGate.Release();
+            }
         }
 
 
