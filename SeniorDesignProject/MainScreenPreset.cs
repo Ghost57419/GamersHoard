@@ -6,6 +6,7 @@ using System.Windows.Forms;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Drawing.Text;
+using System.Runtime.InteropServices;
 
 namespace SeniorDesignProject
 {
@@ -14,6 +15,16 @@ namespace SeniorDesignProject
 
     public partial class MainScreenPreset : UserControl
     {
+        // Following are used for prograss bar styling
+        [DllImport("uxtheme.dll", CharSet = CharSet.Unicode)]
+        private static extern int SetWindowTheme(IntPtr hWnd, string appName, string idList);
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
+
+        private const int PBM_SETBKCOLOR = 0x2001; // track color
+        private const int PBM_SETBARCOLOR = 0x0409; // moving bar color
+
         // Size to be used for inital layout
         private const float BaseW = 1600f;
         private const float BaseH = 865f;
@@ -162,18 +173,27 @@ namespace SeniorDesignProject
             {
                 Dock = DockStyle.Fill,
                 ColumnCount = 1,
-                RowCount = 2,
+                RowCount = 3,
                 Padding = new Padding(16),
                 BackColor = Color.Transparent
             };
 
             content.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
             content.RowStyles.Add(new RowStyle(SizeType.Percent, 9f)); // search bar
-            content.RowStyles.Add(new RowStyle(SizeType.Percent, 91f)); // game cards\
+            content.RowStyles.Add(new RowStyle(SizeType.Absolute, 12f * DeviceDpi / 96f)); // Loading bar
+            content.RowStyles.Add(new RowStyle(SizeType.Percent, 91f)); // game cards
 
-            serRec.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-            serRec.Margin = new Padding(0);
+            serRec.Anchor = AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Bottom;
+            serRec.Margin = new Padding(0, 0, 0, 2);
             content.Controls.Add(serRec, 0, 0);
+
+            // Loading bar gets row right under search bar
+            progressBar1.Dock = DockStyle.Fill;
+            progressBar1.Margin = new Padding(0);
+            progressBar1.Style = ProgressBarStyle.Marquee;
+            progressBar1.MarqueeAnimationSpeed = 30;
+            progressBar1.Visible = false;
+            content.Controls.Add(progressBar1, 0, 1);
 
             // Game cards layout with wrapping
             GameDisplayPnl.Dock = DockStyle.Fill;
@@ -191,7 +211,7 @@ namespace SeniorDesignProject
             };
 
             GameDisplayPnl.Controls.Add(gameFlow);
-            content.Controls.Add(GameDisplayPnl, 0, 1);
+            content.Controls.Add(GameDisplayPnl, 0, 2);
 
             splitContainer1.Panel2.Controls.Add(content);
 
@@ -231,6 +251,22 @@ namespace SeniorDesignProject
             // Search boxes
             Theme.StyleTextBox(serNav);
             Theme.StyleTextBox(serRec);
+
+            // Re-applies style whenever Windows creates (or re-creates) the bar's handle
+            progressBar1.HandleCreated += (s, e) => ApplyBarTheme();
+            if (progressBar1.IsHandleCreated) ApplyBarTheme();
+
+        }
+
+        // Switches bar to classic style and then changes colors
+        private void ApplyBarTheme()
+        {
+            SetWindowTheme(progressBar1.Handle, "", "");
+
+            SendMessage(progressBar1.Handle, PBM_SETBKCOLOR, IntPtr.Zero,
+                (IntPtr)ColorTranslator.ToWin32(Theme.BgSurface));
+            SendMessage(progressBar1.Handle, PBM_SETBARCOLOR, IntPtr.Zero,
+                (IntPtr)ColorTranslator.ToWin32(Theme.Accent));
         }
 
         // Set sidebar width and all font sizes based on screen size

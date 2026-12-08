@@ -261,6 +261,7 @@ namespace SeniorDesignProject
 
             return new Bitmap(_imgPlaceholder);
         }
+
         public static Image TryLoad(string path)
         {
             if (string.IsNullOrWhiteSpace(path))
