@@ -22,10 +22,11 @@ namespace SeniorDesignProject
         private const float BaseH = 865f;
 
         // Caching fonts for quicker disposal when rescaling
-        private Font _titleFont, _bodyFont, _buttonFont, _arrowFont;
+        private Font _titleFont, _bodyFont, _buttonFont, _arrowFont, _infoFont;
         private readonly List<Image> _images = new List<Image>();
         private int _imageIndex;
         private Panel _descrScroll; // Used to allow scrolling in description panels
+        private Label _info; // Price & store info under screenshots
         
 
         public GameSearch()
@@ -46,6 +47,7 @@ namespace SeniorDesignProject
                 if (_bodyFont != null) _bodyFont.Dispose();
                 if (_arrowFont != null) _arrowFont.Dispose();
                 if (_buttonFont != null) _buttonFont.Dispose();
+                if (_infoFont != null) _infoFont.Dispose();
             };
 
             // This is a problem this gets disabled somewhere and I've strong armed it.
@@ -73,6 +75,8 @@ namespace SeniorDesignProject
             {
                 Descr.Text = "";
             }
+
+            _info.Text = BuildInfoText(game);
 
             FitDescription();
             _descrScroll.AutoScrollPosition = new Point(0, 0); // Start at beginning of text
@@ -182,15 +186,16 @@ namespace SeniorDesignProject
             {
                 Dock = DockStyle.Fill,
                 ColumnCount = 3,
-                RowCount = 2,
+                RowCount = 3,
                 BackColor = Color.Transparent
             };
 
             right.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 8f));
             right.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 84f));
             right.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 8f));
-            right.RowStyles.Add(new RowStyle(SizeType.Percent, 62f));
-            right.RowStyles.Add(new RowStyle(SizeType.Percent, 38f));
+            right.RowStyles.Add(new RowStyle(SizeType.Percent, 56f)); // screenshots
+            right.RowStyles.Add(new RowStyle(SizeType.Percent, 14f)); // price and store info
+            right.RowStyles.Add(new RowStyle(SizeType.Percent, 30f)); // description
 
             lastImg.Dock = DockStyle.Fill;
             lastImg.Margin = new Padding(8, 40, 0, 40);
@@ -231,11 +236,28 @@ namespace SeniorDesignProject
             _descrScroll.MouseEnter += (s, e) => _descrScroll.Focus();
             Descr.MouseEnter += (s, e) => _descrScroll.Focus();
 
-            right.Controls.Add(lastImg, 0, 0);
-            right.Controls.Add(gameImg, 1, 0);
-            right.Controls.Add(nextImg, 2, 0);
+            // Game price and store info displayed under screenshots
+            _info = new Label
+            {
+                Dock = DockStyle.Fill,
+                Margin = new Padding(0, 12, 0, 0),
+                Padding = new Padding(12, 4, 12, 4),
+                AutoSize = false,
+                AutoEllipsis = true,
+                TextAlign = ContentAlignment.MiddleLeft
+            };
 
-            right.Controls.Add(_descrScroll, 0, 1);
+            // Buttons and screenshots
+            right.Controls.Add(lastImg, 0, 0); // <
+            right.Controls.Add(gameImg, 1, 0); // Screenshot
+            right.Controls.Add(nextImg, 2, 0); // >
+
+            // Game price and store info
+            right.Controls.Add(_info, 0, 1);
+            right.SetColumnSpan(_info, 3);
+
+            // Description panel for scrolling
+            right.Controls.Add(_descrScroll, 0, 2);
             right.SetColumnSpan(_descrScroll, 3);
 
             body.Controls.Add(right, 1, 0);
@@ -262,7 +284,6 @@ namespace SeniorDesignProject
             gameName.BackColor = Color.Transparent;
             gameName.ForeColor = Theme.TextPrimary;
 
-
             Theme.StyleButton(backButton, primary: false);
             Theme.StyleButton(lastImg, primary: false);
             Theme.StyleButton(nextImg, primary: false);
@@ -278,6 +299,23 @@ namespace SeniorDesignProject
             Descr.Padding = new Padding(12);
 
             _descrScroll.BackColor = Theme.BgSurface;
+
+            _info.BackColor = Theme.BgSurface;
+            _info.ForeColor = Theme.TextPrimary;
+        }
+
+        // Creates line for price and store info under screenshots
+        private static string BuildInfoText(GameData g)
+        {
+            if (g.Price <= 0)
+            {
+                return string.IsNullOrEmpty(g.Store)
+                    ? "No price listed"
+                    : "No price listed | " + g.Store;
+            }
+
+            string where = string.IsNullOrEmpty(g.Store) ? "" : " from " + g.Store;
+            return "Best price: " + g.Price.ToString("C") + where;
         }
 
         private void FitDescription()
@@ -304,6 +342,7 @@ namespace SeniorDesignProject
             SetFont(ref _bodyFont, 16f * scale, FontStyle.Regular, Descr);
             SetFont(ref _buttonFont, 12f * scale, FontStyle.Regular, backButton);
             SetFont(ref _arrowFont, 18f * scale, FontStyle.Regular, lastImg, nextImg);
+            SetFont(ref _infoFont, 14f * scale, FontStyle.Regular, _info);
         }
 
         private static void SetFont(ref Font cache, float size, FontStyle style, params Control[] targets)
