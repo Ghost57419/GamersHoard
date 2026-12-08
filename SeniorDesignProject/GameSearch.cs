@@ -4,6 +4,7 @@ using System.ComponentModel;
 using System.Data;
 using System.Drawing;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -12,6 +13,10 @@ namespace SeniorDesignProject
 {
     public partial class GameSearch : UserControl
     {
+
+        [DllImport("uxtheme.dll", CharSet = CharSet.Unicode)]
+        private static extern int SetWindowTheme(IntPtr hWnd, string appName, string idList);
+
         // Design-time size for font scaling
         private const float BaseW = 1600f;
         private const float BaseH = 865f;
@@ -20,6 +25,7 @@ namespace SeniorDesignProject
         private Font _titleFont, _bodyFont, _buttonFont, _arrowFont;
         private readonly List<Image> _images = new List<Image>();
         private int _imageIndex;
+        private Panel _descrScroll; // Used to allow scrolling in description panels
         
 
         public GameSearch()
@@ -67,6 +73,9 @@ namespace SeniorDesignProject
             {
                 Descr.Text = "";
             }
+
+            FitDescription();
+            _descrScroll.AutoScrollPosition = new Point(0, 0); // Start at beginning of text
 
             Image art = ImageLoader.TryLoad(game.CoverPath);
 
@@ -197,19 +206,40 @@ namespace SeniorDesignProject
             gameImg.SizeMode = PictureBoxSizeMode.Zoom;
             gameImg.Margin = new Padding(0);
 
-            Descr.Dock = DockStyle.Fill;
-            Descr.Margin = new Padding(0, 12, 0, 0);
-            Descr.AutoEllipsis = true;
+            // Label goes inside panel so it can scroll
+            _descrScroll = new Panel
+            {
+                Dock = DockStyle.Fill,
+                Margin = new Padding(0, 12, 0, 0),
+                AutoScroll = true
+            };
+
+            _descrScroll.HandleCreated += (s, e) => SetWindowTheme(_descrScroll.Handle, "DarkMode_Explorer", null);
+
+            Descr.AutoSize = true; // Grows taller as text wraps
+            Descr.Dock = DockStyle.None;
+            Descr.Location = new Point(0, 0);
+            Descr.AutoEllipsis = false; // Panel scrolls instead of cutting off
+
+            // Move label into the scroll panel
+            _descrScroll.Controls.Add(Descr);
+
+            // Keep text wrapped in panel width when window is resized
+            _descrScroll.Resize += (s, e) => FitDescription();
+
+            // Scrolling happens only when mouse over panel
+            _descrScroll.MouseEnter += (s, e) => _descrScroll.Focus();
+            Descr.MouseEnter += (s, e) => _descrScroll.Focus();
 
             right.Controls.Add(lastImg, 0, 0);
             right.Controls.Add(gameImg, 1, 0);
             right.Controls.Add(nextImg, 2, 0);
-            right.Controls.Add(Descr, 0, 1);
-            right.SetColumnSpan(Descr, 3);
+
+            right.Controls.Add(_descrScroll, 0, 1);
+            right.SetColumnSpan(_descrScroll, 3);
 
             body.Controls.Add(right, 1, 0);
             splitContainer1.Panel2.Controls.Add(body);
-
 
             // Used for debugging
             //header.BackColor = Color.Magenta;
@@ -246,6 +276,17 @@ namespace SeniorDesignProject
             Descr.BackColor = Theme.BgSurface;
             Descr.ForeColor = Theme.TextPrimary;
             Descr.Padding = new Padding(12);
+
+            _descrScroll.BackColor = Theme.BgSurface;
+        }
+
+        private void FitDescription()
+        {
+            if (_descrScroll == null || _descrScroll.ClientSize.Width < 50) return;
+
+            int width = _descrScroll.ClientSize.Width - SystemInformation.VerticalScrollBarWidth;
+            Descr.MinimumSize = new Size(width, 0);
+            Descr.MaximumSize = new Size(width, 0);
         }
 
         private void ScaleUi()
