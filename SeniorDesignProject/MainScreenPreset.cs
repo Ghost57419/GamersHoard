@@ -69,6 +69,8 @@ namespace SeniorDesignProject
         // Used for reading game data stored in JSON
         private JSONReader jsonReader;
 
+        private bool enterPressed = false;
+
         // Defualt constructor for the Visual Studio designer 
         public MainScreenPreset(DataIntegration dataIntegration)
         {
@@ -310,12 +312,22 @@ namespace SeniorDesignProject
             // Only search when Enter key is pressed
             serRec.KeyDown += async (s, e) =>
             {
-                if (e.KeyCode == Keys.Enter)
+                if (e.KeyCode == Keys.Enter && enterPressed == false)
                 {
+                    enterPressed = true;
                     e.SuppressKeyPress = true;
+
+                    // Disable user interaction while searching.
+                    serRec.Enabled = false;
+                    serNav.Enabled = false;
+                    databaseContainer.Enabled = false;
+                    btnHome.Enabled = false;
+                    btnAdvSer.Enabled = false;
+                    btnNewLib.Enabled = false;
+
                     progressBar1.Visible = true;
                     ClearDisplayedGames();
-                    
+
                     string search = SearchText(serRec, RecPlaceholder);
 
                     // Fillter games already loaded
@@ -410,12 +422,18 @@ namespace SeniorDesignProject
                         }
                         finally
                         {
-                            
-
+                            // Re-enable user interaction.
                             serRec.Enabled = true;
+                            serNav.Enabled = true;
                             databaseContainer.Enabled = true;
+                            btnHome.Enabled = true;
+                            btnAdvSer.Enabled = true;
+                            btnNewLib.Enabled = true;
 
+                            GameDisplayPnl.Visible = true;
                             progressBar1.Visible = false;
+
+                            enterPressed = false;
                         }
                     }
                 }
@@ -717,8 +735,6 @@ namespace SeniorDesignProject
         // Load games for current view
         private async Task LoadGames(string library)
         {
-            ResetSearchBox(serNav, NavPlaceholder);
-            ResetSearchBox(serRec, RecPlaceholder);
             progressBar1.Visible = true;
             progressBar1.BringToFront();
 
