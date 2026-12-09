@@ -658,6 +658,12 @@ namespace SeniorDesignProject
         {
             databaseInstance clicked = (databaseInstance)sender;
             ResetSearchBox(serNav, NavPlaceholder);
+
+            if(_activeLibrary == clicked.DatabaseName)
+            {
+                return;
+            }
+
             _activeLibrary = clicked.DatabaseName;
 
             foreach (databaseInstance entry in
@@ -738,6 +744,15 @@ namespace SeniorDesignProject
             progressBar1.Visible = true;
             progressBar1.BringToFront();
 
+            serRec.Enabled = false;
+            serNav.Enabled = false;
+            databaseContainer.Enabled = false;
+            btnHome.Enabled = false;
+            btnAdvSer.Enabled = false;
+            btnNewLib.Enabled = false;
+
+            progressBar1.Visible = true;
+
             try
             {
                 // Give the progress bar time to start animating.
@@ -763,8 +778,17 @@ namespace SeniorDesignProject
             }
             finally
             {
-                //GameDisplayPnl.Visible = true;
+                serRec.Enabled = true;
+                serNav.Enabled = true;
+                databaseContainer.Enabled = true;
+                btnHome.Enabled = true;
+                btnAdvSer.Enabled = true;
+                btnNewLib.Enabled = true;
+
+                GameDisplayPnl.Visible = true;
                 progressBar1.Visible = false;
+
+                enterPressed = false;
             }
 
 
