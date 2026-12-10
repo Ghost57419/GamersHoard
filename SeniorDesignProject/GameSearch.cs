@@ -349,6 +349,11 @@ namespace SeniorDesignProject
         // Creates line for price and store info under screenshots
         private static string BuildInfoText(GameData g)
         {
+            string where = string.IsNullOrEmpty(g.Store) ? "" : " from " + g.Store;
+
+            if (g.isFree)
+                return string.IsNullOrEmpty(g.Store) ? "Free to play from Steam" : "Free to play " + where;
+
             if (g.Price <= 0)
             {
                 return string.IsNullOrEmpty(g.Store)
@@ -356,7 +361,7 @@ namespace SeniorDesignProject
                     : "No price listed | " + g.Store;
             }
 
-            string where = string.IsNullOrEmpty(g.Store) ? "" : " from " + g.Store;
+            
             return "Best price: " + g.Price.ToString("C") + where;
         }
 

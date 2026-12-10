@@ -50,5 +50,12 @@ namespace SeniorDesignProject
 
             return game;
         }
+
+        // True when steam lists a game as free
+        public bool IsFree(int gameID)
+        {
+            IntegratedGameData data = dataIntegration.ReadIntegratedGameJson<IntegratedGameData>(gameID);
+            return data != null && data.IsFree == true;
+        }
     }
 }

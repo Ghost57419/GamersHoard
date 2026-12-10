@@ -383,6 +383,8 @@ namespace SeniorDesignProject
                                     CoverPath = gameObject.Image
                                 };
 
+                                temp.isFree = jsonReader.IsFree(gameID);
+
                                 // Screeenshot address for game details page
                                 //if (!string.IsNullOrWhiteSpace(gameObject.Screenshot))
                                 //    temp.ScreenshotPaths.Add(gameObject.Screenshot);
@@ -408,6 +410,7 @@ namespace SeniorDesignProject
                                     existingGame.Description = temp.Description;
                                     existingGame.CoverPath = temp.CoverPath;
                                     existingGame.ScreenshotPaths = temp.ScreenshotPaths;
+                                    existingGame.isFree = temp.isFree;
                                 }
                             }
 

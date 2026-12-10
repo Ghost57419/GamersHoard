@@ -34,5 +34,8 @@ namespace SeniorDesignProject
         public string BackgroundImage { get; set; }
         public string Screenshot { get; set; }
         public string GameArt { get; set; }
+
+        // True when steam lists game as free (null = unkown)
+        public bool? IsFree { get; set; }
     }
 }

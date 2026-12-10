@@ -309,6 +309,9 @@ namespace SeniorDesignProject
                 // Save the platform as PC if it is a Steam game.
                 Platforms = "PC",
 
+                // Finds if game is listed as free
+                IsFree = (bool?)data["is_free"],
+
                 // Convert the Steam price from cents to dollars.
                 SteamPrice = ((decimal?)data["price_overview"]?["final"]) / 100m,
 
@@ -318,6 +321,7 @@ namespace SeniorDesignProject
                // Screenshot = (string)data["screenshots"]?[0]?["path_full"],
                Screenshot = SteamScreenshots(data),
                 GameArt = (string)data["background"]
+
             };
 
             Console.WriteLine("Integrating Steam Game: " + game.Name);
@@ -951,6 +955,8 @@ namespace SeniorDesignProject
             {
                 existingGame.GameArt = steamGame.GameArt;
             }
+
+            if (steamGame.IsFree.HasValue) existingGame.IsFree = steamGame.IsFree;
         }
 
 

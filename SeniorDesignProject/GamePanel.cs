@@ -154,10 +154,12 @@ namespace SeniorDesignProject
 
             title.Text = game.Name;
 
-            genre.Text = game.Price > 0
-                ? (string.IsNullOrEmpty(game.Store) ? "" : game.Store + " - ")
+            genre.Text = game.isFree
+                ? "Free to play"
+                : game.Price > 0
+                    ? (string.IsNullOrEmpty(game.Store) ? "" : game.Store + " - ")
                     + game.Price.ToString("C")
-                : "No Price Listed";
+                    : "No Price Listed";
 
             // Hide image while loading
             gameArt.Visible = false;
