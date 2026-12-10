@@ -43,13 +43,6 @@ namespace SeniorDesignProject
                 && string.Equals(Store, other.Store, StringComparison.OrdinalIgnoreCase);
         }
 
-        public override int GetHashCode()
-        {
-            string n = (Name ?? "").ToLowerInvariant();
-            string s = (Store ?? "").ToLowerInvariant();
-            return n.GetHashCode() ^ (s.GetHashCode() * 31);
-        }
-
         // FIlls screenshot paths from string of img addresses separated by ';'
         public void SetScreenshots(string joined)
         {
