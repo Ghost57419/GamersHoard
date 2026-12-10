@@ -28,7 +28,7 @@ namespace SeniorDesignProject
             Text = "Senior Design Project";
             StartPosition = FormStartPosition.CenterScreen;
             ClientSize = new Size(1300, 700);
-            MinimumSize = new Size(500, 300);
+            MinimumSize = new Size(400, 200);
             BackColor = Theme.BgApp;
 
             // Creating a shared DataIntegration instance.
@@ -39,18 +39,13 @@ namespace SeniorDesignProject
             home.Dock = DockStyle.Fill;
             Controls.Add(home);
             Load += AppHost_Load;
-
-
         }
 
         private async void AppHost_Load(object sender, EventArgs e)
         {
-
-
             dataRetrieval = new DataRetrieval(dataIntegration);
 
             retrievalTask = dataRetrieval.DataRetrievalAsync();
-
         }
 
         private void InitializeComponent()

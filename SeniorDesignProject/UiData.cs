@@ -5,6 +5,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
+using System.Runtime.InteropServices.WindowsRuntime;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
@@ -23,6 +24,7 @@ namespace SeniorDesignProject
         public decimal Price { get; set; }
         public string Description { get; set; }
         public string CoverPath { get; set; }
+        public bool isFree { get; set; }
 
         // Local images for user upload
         public List<string> ScreenshotPaths { get; set; }
@@ -39,6 +41,25 @@ namespace SeniorDesignProject
 
             return string.Equals(Name, other.Name, StringComparison.OrdinalIgnoreCase)
                 && string.Equals(Store, other.Store, StringComparison.OrdinalIgnoreCase);
+        }
+
+        public override int GetHashCode()
+        {
+            string n = (Name ?? "").ToLowerInvariant();
+            string s = (Store ?? "").ToLowerInvariant();
+            return n.GetHashCode() ^ (s.GetHashCode() * 31);
+        }
+
+        // FIlls screenshot paths from string of img addresses separated by ';'
+        public void SetScreenshots(string joined)
+        {
+            ScreenshotPaths = new List<string>();
+            if (string.IsNullOrWhiteSpace(joined)) return;
+
+            foreach (string p in joined.Split(';'))
+            {
+                if (!string.IsNullOrWhiteSpace(p)) ScreenshotPaths.Add(p.Trim());
+            }
         }
     }
 
@@ -245,6 +266,94 @@ namespace SeniorDesignProject
     {
         private static Image _coverPlaceholder;
         private static Image _imgPlaceholder;
+
+        public const int CoverWidth = 600;
+        public const int ScreenshotWidth = 1000;
+
+        private static readonly HttpClient asyncHttp = CreateAsyncClient();
+
+        // Download 5 at once
+        private static readonly System.Threading.SemaphoreSlim downloads = new System.Threading.SemaphoreSlim(5);
+
+        private static readonly Dictionary<string, Image> cache = new Dictionary<string, Image>();
+        private static readonly HashSet<string> failed = new HashSet<string>();
+        private const int MaxCached = 40;
+
+        //used for downloading screenshots from address
+        private static HttpClient CreateAsyncClient()
+        {
+            HttpClient client = new HttpClient();
+            client.Timeout = TimeSpan.FromSeconds(20);
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0");
+            return client;
+        }
+
+        // Loads from a file, res, or web address
+        // Return null if unable
+        public static async Task<Image> LoadAsync(string path, int maxWidth)
+        {
+            if (string.IsNullOrWhiteSpace(path)) return null;
+
+            if (!path.StartsWith("http", StringComparison.OrdinalIgnoreCase))
+                return TryLoad(path);
+
+            string key = maxWidth + "|" + path;
+
+            lock (cache)
+            {
+                if (failed.Contains(key)) return null;
+
+                Image hit;
+                if (cache.TryGetValue(key, out hit)) return hit;
+            }
+
+            await downloads.WaitAsync();
+
+            try
+            {
+                byte[] bytes = await asyncHttp.GetByteArrayAsync(path);
+
+                using (MemoryStream ms = new MemoryStream(bytes))
+                using (Image original = Image.FromStream(ms))
+                {
+                    Image result = Shrink(original, maxWidth);
+
+                    lock (cache)
+                    {
+                        if (cache.Count >= MaxCached) cache.Clear();
+                        cache[key] = result;
+                    }
+
+                    return result;
+                }
+            }
+            catch
+            {
+                lock (cache) { failed.Add(key); }
+                return null;
+            }
+            finally
+            {
+                downloads.Release();
+            }
+        }
+
+        // Returns a copy no wider than maxWidth
+        private static Image Shrink(Image source, int maxWidth)
+        {
+            if (source.Width <= maxWidth) return new Bitmap(source);
+
+            int height = (int)((long)source.Height * maxWidth / source.Width);
+            Bitmap small = new Bitmap(maxWidth, height);
+
+            using (Graphics g = Graphics.FromImage(small))
+            {
+                g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+                g.DrawImage(source, 0, 0, maxWidth, height);
+            }
+
+            return small;
+        }
 
         public static Image Placeholder()
         {

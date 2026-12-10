@@ -383,6 +383,11 @@ namespace SeniorDesignProject
                                     CoverPath = gameObject.Image
                                 };
 
+                                // Screeenshot address for game details page
+                                //if (!string.IsNullOrWhiteSpace(gameObject.Screenshot))
+                                //    temp.ScreenshotPaths.Add(gameObject.Screenshot);
+                                temp.SetScreenshots(gameObject.Screenshot);
+
                                 // Check to see if the game is already in UI catalog
                                 GameData existingGame = UiData.Catalog.FirstOrDefault(
                                     game => string.Equals(
@@ -402,6 +407,7 @@ namespace SeniorDesignProject
                                     existingGame.Price = temp.Price;
                                     existingGame.Description = temp.Description;
                                     existingGame.CoverPath = temp.CoverPath;
+                                    existingGame.ScreenshotPaths = temp.ScreenshotPaths;
                                 }
                             }
 

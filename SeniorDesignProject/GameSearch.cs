@@ -81,31 +81,73 @@ namespace SeniorDesignProject
             FitDescription();
             _descrScroll.AutoScrollPosition = new Point(0, 0); // Start at beginning of text
 
-            Image art = ImageLoader.TryLoad(game.CoverPath);
 
-            if (art != null)
-            {
-                gameArt.Image = art;
-            }
+            //Image art = ImageLoader.TryLoad(game.CoverPath);
+
+            //if (art != null)
+            //{
+            //    gameArt.Image = art;
+            //}
 
             _images.Clear();
-
-            foreach (string path in game.ScreenshotPaths)
-            {
-                Image shot = ImageLoader.TryLoad(path);
-                if (shot != null)
-                {
-                    _images.Add(shot);
-                }
-            }
-            if (_images.Count == 0 && gameImg.Image != null)
-            {
-                //_images.Add(ImageLoader.Placeholder());
-                _images.Add(ImageLoader.ImagePlaceholder());
-            }
-
+            _images.Add(ImageLoader.ImagePlaceholder());
             _imageIndex = 0;
             ShowCurrentImage();
+
+            LoadImagesAsync(game);
+
+            //foreach (string path in game.ScreenshotPaths)
+            //{
+            //    Image shot = ImageLoader.TryLoad(path);
+            //    if (shot != null)
+            //    {
+            //        _images.Add(shot);
+            //    }
+            //}
+            //if (_images.Count == 0 && gameImg.Image != null)
+            //{
+            //    //_images.Add(ImageLoader.Placeholder());
+            //    _images.Add(ImageLoader.ImagePlaceholder());
+            //}
+
+            //_imageIndex = 0;
+            //ShowCurrentImage();
+        }
+
+        // Downloads cover and screenshots
+        private async void LoadImagesAsync(GameData game)
+        {
+            try
+            {
+                // start all screenshot downloads at once
+                List<Task<Image>> shotTasks = game.ScreenshotPaths
+                    .Select(p => ImageLoader.LoadAsync(p, ImageLoader.ScreenshotWidth))
+                    .ToList();
+
+                Image art = await ImageLoader.LoadAsync(game.CoverPath, ImageLoader.CoverWidth);
+                if (IsDisposed) return;
+                if (art != null) gameArt.Image = art;
+
+                bool firstReal = true;
+                foreach (Task<Image> task in shotTasks)
+                {
+                    Image shot = await task;
+                    if (IsDisposed) return;
+                    if (shot == null) continue;
+
+                    // The first real screenshot will replace placeholder
+                    if (firstReal)
+                    {
+                        _images.Clear();
+                        _imageIndex = 0;
+                        firstReal = false;
+                    }
+
+                    _images.Add(shot);
+                    ShowCurrentImage(); // Arrow buttons become usable once 2+ screenshots downloaded
+                }
+            }
+            catch{}
         }
 
 

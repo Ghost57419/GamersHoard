@@ -315,7 +315,8 @@ namespace SeniorDesignProject
                 // Save Steam information that RAWG may replace.
                 Description = (string)data["short_description"],
                 BackgroundImage = (string)data["header_image"],
-                Screenshot = (string)data["screenshots"]?[0]?["path_full"],
+               // Screenshot = (string)data["screenshots"]?[0]?["path_full"],
+               Screenshot = SteamScreenshots(data),
                 GameArt = (string)data["background"]
             };
 
@@ -323,7 +324,45 @@ namespace SeniorDesignProject
 
             return game;
         }
+        
+        // Max steam screenshots kept
+        private const int MaxScreenshots = 20;
 
+        // Collects every screenshot address from JSON
+        private static string SteamScreenshots(JToken data)
+        {
+            JArray shots = data["screenshots"] as JArray;
+            if (shots == null) return null;
+
+            List<string> urls = new List<string>();
+            foreach (JToken shot in shots)
+            {
+                string url = (string)shot["path_full"];
+                if (!string.IsNullOrWhiteSpace(url)) urls.Add(url);
+                if (urls.Count >= MaxScreenshots) break;
+            }
+
+            return urls.Count == 0 ? null : string.Join(";", urls);
+        }
+
+        // Combines two lists of img addresses separeated by ';'
+        private static string MergeScreenshots(string first, string second)
+        {
+            List<string> all = new List<string>();
+
+            foreach (string list in new[] {first, second})
+            {
+                if (string.IsNullOrWhiteSpace(list)) continue;
+
+                foreach (string url in list.Split(';'))
+                {
+                    string u = url.Trim();
+                    if (u.Length > 0 && !all.Contains(u, StringComparer.OrdinalIgnoreCase)) all.Add(u);
+                }
+            }
+
+            return all.Count == 0 ? null : string.Join(";", all);
+        }
 
         // ===============================================================
         // Section: Read GameStop Game
@@ -904,7 +943,8 @@ namespace SeniorDesignProject
 
             if (!string.IsNullOrWhiteSpace(steamGame.Screenshot))
             {
-                existingGame.Screenshot = steamGame.Screenshot;
+                //existingGame.Screenshot = steamGame.Screenshot;
+                existingGame.Screenshot = MergeScreenshots(steamGame.Screenshot, existingGame.Screenshot);
             }
 
             if (!string.IsNullOrWhiteSpace(steamGame.GameArt))
@@ -942,7 +982,8 @@ namespace SeniorDesignProject
             // Transfer the RAWG screenshot if available.
             if (!string.IsNullOrWhiteSpace(rawgGame.Screenshot))
             {
-                existingGame.Screenshot = rawgGame.Screenshot;
+                //existingGame.Screenshot = rawgGame.Screenshot;
+                existingGame.Screenshot = MergeScreenshots(existingGame.Screenshot, rawgGame.Screenshot);
             }
 
             // RAWG does not provide GameArt or store pricing.
