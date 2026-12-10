@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
+using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -28,6 +29,9 @@ namespace SeniorDesignProject
         private Panel _descrScroll; // Used to allow scrolling in description panels
         private Label _info; // Price & store info under screenshots
         
+        private Button _addShot; // + Add Screenshot"
+        private GameData _game; // The game shown on page
+        private Image _placeholderShot; // false when only placeholder showing
 
         public GameSearch()
         {
@@ -64,6 +68,9 @@ namespace SeniorDesignProject
 
         internal void LoadGame(GameData game)
         {
+
+            _game = game;
+
             // Get name and description
             gameName.Text = game.Name;
 
@@ -81,37 +88,36 @@ namespace SeniorDesignProject
             FitDescription();
             _descrScroll.AutoScrollPosition = new Point(0, 0); // Start at beginning of text
 
+            // add screenshots uploaded bu user (skip ones already on list)
+            foreach (string saved in UserScreenshots.Get(game.Name))
+            {
+                if (!game.ScreenshotPaths.Contains(saved)) game.ScreenshotPaths.Add(saved);
+            }
 
-            //Image art = ImageLoader.TryLoad(game.CoverPath);
+            // Split any entry that still holds several ';' -joined addresses
+            List<string> cleaned = new List<string>();
+            foreach(string entry in game.ScreenshotPaths)
+            {
+                if (string.IsNullOrWhiteSpace(entry)) continue;
 
-            //if (art != null)
-            //{
-            //    gameArt.Image = art;
-            //}
+                foreach (string part in entry.Split(';'))
+                {
+                    string p = part.Trim();
+                    if (p.Length > 0 && !cleaned.Contains(p)) cleaned.Add(p);
+                }
+            }
+            game.ScreenshotPaths = cleaned;
 
+            // Shows in output window how many addresses game has
+            System.Diagnostics.Debug.WriteLine(game.Name + ": " + game.ScreenshotPaths.Count + " screenshot address(es");
+
+            // Show placeholder first
             _images.Clear();
             _images.Add(ImageLoader.ImagePlaceholder());
             _imageIndex = 0;
             ShowCurrentImage();
 
             LoadImagesAsync(game);
-
-            //foreach (string path in game.ScreenshotPaths)
-            //{
-            //    Image shot = ImageLoader.TryLoad(path);
-            //    if (shot != null)
-            //    {
-            //        _images.Add(shot);
-            //    }
-            //}
-            //if (_images.Count == 0 && gameImg.Image != null)
-            //{
-            //    //_images.Add(ImageLoader.Placeholder());
-            //    _images.Add(ImageLoader.ImagePlaceholder());
-            //}
-
-            //_imageIndex = 0;
-            //ShowCurrentImage();
         }
 
         // Downloads cover and screenshots
@@ -119,8 +125,9 @@ namespace SeniorDesignProject
         {
             try
             {
-                // start all screenshot downloads at once
+                // copy of list bc upload can add to real during download
                 List<Task<Image>> shotTasks = game.ScreenshotPaths
+                    .ToList()
                     .Select(p => ImageLoader.LoadAsync(p, ImageLoader.ScreenshotWidth))
                     .ToList();
 
@@ -128,26 +135,31 @@ namespace SeniorDesignProject
                 if (IsDisposed) return;
                 if (art != null) gameArt.Image = art;
 
-                bool firstReal = true;
+                //bool firstReal = true;
                 foreach (Task<Image> task in shotTasks)
                 {
                     Image shot = await task;
                     if (IsDisposed) return;
-                    if (shot == null) continue;
-
-                    // The first real screenshot will replace placeholder
-                    if (firstReal)
-                    {
-                        _images.Clear();
-                        _imageIndex = 0;
-                        firstReal = false;
-                    }
-
-                    _images.Add(shot);
-                    ShowCurrentImage(); // Arrow buttons become usable once 2+ screenshots downloaded
+                    if (shot == null) AddRealShot(shot, false);
                 }
             }
-            catch{}
+            catch(Exception ex)
+            {
+                // Image problem shouldnt cause crash
+                System.Diagnostics.Debug.WriteLine("screenshot loading failed: " + ex);
+            }
+        }
+
+        private void AddRealShot(Image img, bool jumpTo)
+        {
+            if (_images.Count == 1 && ReferenceEquals(_images[0], _placeholderShot))
+                _images.Clear();
+
+            _images.Add(img);
+
+            if (jumpTo) _imageIndex = _images.Count - 1; // show added image
+
+            ShowCurrentImage(); // Arrow buttons turn on once 2+ screenshots
         }
 
 
@@ -228,16 +240,18 @@ namespace SeniorDesignProject
             {
                 Dock = DockStyle.Fill,
                 ColumnCount = 3,
-                RowCount = 3,
+                RowCount = 4,
                 BackColor = Color.Transparent
             };
 
             right.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 8f));
             right.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 84f));
             right.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 8f));
+
             right.RowStyles.Add(new RowStyle(SizeType.Percent, 56f)); // screenshots
-            right.RowStyles.Add(new RowStyle(SizeType.Percent, 14f)); // price and store info
-            right.RowStyles.Add(new RowStyle(SizeType.Percent, 30f)); // description
+            right.RowStyles.Add(new RowStyle(SizeType.Percent, 8f)); // Add screenshot button
+            right.RowStyles.Add(new RowStyle(SizeType.Percent, 12f)); // price and store info
+            right.RowStyles.Add(new RowStyle(SizeType.Percent, 28f)); // description
 
             lastImg.Dock = DockStyle.Fill;
             lastImg.Margin = new Padding(8, 40, 0, 40);
@@ -289,17 +303,29 @@ namespace SeniorDesignProject
                 TextAlign = ContentAlignment.MiddleLeft
             };
 
+            // Button for adding user's own screenshots
+            _addShot = new Button
+            {
+                Text = "+ Add Your Screenshot",
+                Dock = DockStyle.Fill,
+                Margin = new Padding(0, 8, 0, 0)
+            };
+
+            _addShot.Click += AddShot_Click;
+
             // Buttons and screenshots
             right.Controls.Add(lastImg, 0, 0); // <
             right.Controls.Add(gameImg, 1, 0); // Screenshot
             right.Controls.Add(nextImg, 2, 0); // >
 
+            right.Controls.Add(_addShot, 1, 1); // Add screenshot button
+
             // Game price and store info
-            right.Controls.Add(_info, 0, 1);
+            right.Controls.Add(_info, 0, 2);
             right.SetColumnSpan(_info, 3);
 
             // Description panel for scrolling
-            right.Controls.Add(_descrScroll, 0, 2);
+            right.Controls.Add(_descrScroll, 0, 3);
             right.SetColumnSpan(_descrScroll, 3);
 
             body.Controls.Add(right, 1, 0);
@@ -329,6 +355,7 @@ namespace SeniorDesignProject
             Theme.StyleButton(backButton, primary: false);
             Theme.StyleButton(lastImg, primary: false);
             Theme.StyleButton(nextImg, primary: false);
+            Theme.StyleButton(_addShot, primary: false);
 
             gameArt.BorderStyle = BorderStyle.None;
             gameArt.BackColor = Theme.BgSurface;
@@ -382,7 +409,7 @@ namespace SeniorDesignProject
 
             SetFontCool(ref _titleFont, 40f * scale, FontStyle.Bold, gameName);
             SetFont(ref _bodyFont, 16f * scale, FontStyle.Regular, Descr);
-            SetFont(ref _buttonFont, 12f * scale, FontStyle.Regular, backButton);
+            SetFont(ref _buttonFont, 12f * scale, FontStyle.Regular, backButton, _addShot);
             SetFont(ref _arrowFont, 18f * scale, FontStyle.Regular, lastImg, nextImg);
             SetFont(ref _infoFont, 14f * scale, FontStyle.Regular, _info);
         }
@@ -406,6 +433,58 @@ namespace SeniorDesignProject
         }
 
         // Events
+
+        // Lets user pick image files from computer
+        private async void AddShot_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                if (_game == null) return;
+
+                string[] files;
+
+                using (OpenFileDialog dialog = new OpenFileDialog())
+                {
+                    dialog.Title = "Choose screenshots";
+                    dialog.Filter = "Images (*.png;*.jpg;*.bmp;*.gif)|*.png;*.jpeg;*.bmp;*.gif";
+                    dialog.Multiselect = true;
+
+                    if (dialog.ShowDialog(FindForm()) != DialogResult.OK) return;
+                    files = dialog.FileNames;
+                }
+
+                foreach (string file in files)
+                {
+                    // Copy it into app's UserScreenshots folder
+                    string saved = UserScreenshots.Add(_game.Name, file);
+                    if (saved == null)
+                    {
+                        MessageBox.Show(FindForm(), "Could not add " + Path.GetFileName(file) + ":\n" + UserScreenshots.LastError,
+                            "Add Screenshot", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        continue;
+                    }
+
+                    _game.ScreenshotPaths.Add(saved);
+
+                    Image img = await ImageLoader.LoadAsync(saved, ImageLoader.ScreenshotWidth);
+                    if (IsDisposed) return;
+
+                    if (img == null)
+                    {
+                        MessageBox.Show(FindForm(), "The picture was saved but could not be displayed.",
+                            "Add Screenshot", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        continue;
+                    }
+
+                    AddRealShot(img, true);
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(FindForm(), ex.Message, "Add Screenshot", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
         private void button1_Click(object sender, EventArgs e)
         {
             // Retrieve the AppHost.
