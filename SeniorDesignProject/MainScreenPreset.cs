@@ -885,6 +885,10 @@ namespace SeniorDesignProject
         // Clear all search filters and show all ganes
         private async void btnHome_Click(object sender, EventArgs e) 
         {
+            if(_activeLibrary == null)
+            {
+                return;
+            }
             _activeLibrary = null;
             _filter = null;
 

@@ -11,6 +11,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using static System.Net.WebRequestMethods;
+using Newtonsoft.Json;
 
 // Gathers all relevant game information needed for the UI
 
@@ -47,11 +48,24 @@ namespace SeniorDesignProject
         public void SetScreenshots(string joined)
         {
             ScreenshotPaths = new List<string>();
-            if (string.IsNullOrWhiteSpace(joined)) return;
+
+            if (string.IsNullOrWhiteSpace(joined))
+                return;
 
             foreach (string p in joined.Split(';'))
             {
-                if (!string.IsNullOrWhiteSpace(p)) ScreenshotPaths.Add(p.Trim());
+                if (!string.IsNullOrWhiteSpace(p))
+                {
+                    ScreenshotPaths.Add(p.Trim());
+                }
+            }
+
+            // Debugging
+            Console.WriteLine($"Screenshots loaded: {ScreenshotPaths.Count}");
+
+            foreach (string path in ScreenshotPaths)
+            {
+                Console.WriteLine(path);
             }
         }
     }
@@ -285,10 +299,19 @@ namespace SeniorDesignProject
         // Return null if unable
         public static async Task<Image> LoadAsync(string path, int maxWidth)
         {
+
             if (string.IsNullOrWhiteSpace(path)) return null;
 
             if (!path.StartsWith("http", StringComparison.OrdinalIgnoreCase))
-                return TryLoad(path);
+            {
+                Image local = TryLoad(path);
+                if (local == null) return null;
+
+                // Shrink size of big photos
+                Image small = Shrink(local, maxWidth);
+                local.Dispose();
+                return small;
+            }
 
             string key = maxWidth + "|" + path;
 
@@ -320,8 +343,9 @@ namespace SeniorDesignProject
                     return result;
                 }
             }
-            catch
+            catch (Exception ex)
             {
+                System.Diagnostics.Debug.WriteLine("Image failed: " + path + " - " + ex.Message);
                 lock (cache) { failed.Add(key); }
                 return null;
             }
@@ -654,6 +678,99 @@ namespace SeniorDesignProject
                 form.Controls.AddRange(new Control[] { lbl, box, ok, cancel});
 
                 return form.ShowDialog(owner) == DialogResult.OK ? box.Text : null;
+            }
+        }
+    }
+
+    // Screenshots added by user from own computer
+    // Screenshots added to folder and remembered by game name in a json
+    // UserScreenshots folder, user_screenshots.json 
+    internal static class UserScreenshots
+    {
+        private static readonly string folder = Path.Combine(
+            Directory.GetParent(AppDomain.CurrentDomain.BaseDirectory).Parent.FullName,
+            "UserScreenshots");
+
+        private static readonly string indexFile = Path.Combine(folder, "user_screenshots.json");
+
+        private static Dictionary<string, List<string>> index;
+
+        public static string LastError;
+
+        // loads saved list when first needed
+        private static void Load()
+        {
+            if (index != null) return;
+
+            index = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+
+            try
+            {
+                if (System.IO.File.Exists(indexFile))
+                {
+                    Dictionary<string, List<string>> saved =
+                        JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(
+                            System.IO.File.ReadAllText(indexFile));
+
+                    if (saved != null)
+                    {
+                        foreach (KeyValuePair<string, List<string>> pair in saved)
+                            index[pair.Key] = pair.Value ?? new List<string>();
+                    }
+                }
+            }
+            catch
+            {
+                // starting with empty list
+            }
+        }
+
+        // Screenshot saved earlier for games (if file doesnt exist then skip)
+        public static List<string> Get(string gameName)
+        {
+            Load();
+
+            List<string> list;
+            if (gameName == null || !index.TryGetValue(gameName, out list))
+                return new List<string>();
+
+            return list.Where(p => System.IO.File.Exists(p)).ToList();
+        }
+
+        // Copies an image into folder.
+        // Returns new path or null if file isn't readable
+        public static string Add(string gameName, string sourcePath)
+        {
+            try
+            {
+                // Check if image readable
+                using (Image test = Image.FromFile(sourcePath)) { }
+
+                Directory.CreateDirectory(folder);
+
+                string target = Path.Combine(folder,
+                    Guid.NewGuid().ToString("N") + Path.GetExtension(sourcePath).ToLowerInvariant());
+                System.IO.File.Copy(sourcePath, target);
+
+                Load();
+
+                List<string> list;
+                if (!index.TryGetValue(gameName, out list))
+                {
+                    list = new List<string>();
+                    index[gameName] = list;
+                }
+
+                list.Add(target);
+                System.IO.File.WriteAllText(indexFile,
+                    JsonConvert.SerializeObject(index, Formatting.Indented));
+
+                return target;
+            }
+            catch (Exception ex)
+            {
+                LastError = ex.Message;
+                return null;
             }
         }
     }
