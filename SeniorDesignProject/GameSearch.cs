@@ -64,6 +64,10 @@ namespace SeniorDesignProject
 
             if (gameImg.Image != null) _images.Add(gameImg.Image);
             ShowCurrentImage();
+
+            this.Load += (s, e) => System.Diagnostics.Debug.WriteLine(
+                "Add button: visible=" + _addShot.Visible + ", bounds=" + _addShot.Bounds +
+                ", inGrid=" + (_addShot.Parent != null));
         }
 
         internal void LoadGame(GameData game)
@@ -253,8 +257,8 @@ namespace SeniorDesignProject
             right.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 84f));
             right.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 8f));
 
-            right.RowStyles.Add(new RowStyle(SizeType.Percent, 56f)); // screenshots
-            right.RowStyles.Add(new RowStyle(SizeType.Percent, 8f)); // Add screenshot button
+            right.RowStyles.Add(new RowStyle(SizeType.Percent, 60f)); // screenshots
+            right.RowStyles.Add(new RowStyle(SizeType.Absolute, 46f * DeviceDpi / 96f)); // Add screenshot button
             right.RowStyles.Add(new RowStyle(SizeType.Percent, 12f)); // price and store info
             right.RowStyles.Add(new RowStyle(SizeType.Percent, 28f)); // description
 
@@ -360,7 +364,7 @@ namespace SeniorDesignProject
             Theme.StyleButton(backButton, primary: false);
             Theme.StyleButton(lastImg, primary: false);
             Theme.StyleButton(nextImg, primary: false);
-            Theme.StyleButton(_addShot, primary: false);
+            Theme.StyleButton(_addShot, primary: true);
 
             gameArt.BorderStyle = BorderStyle.None;
             gameArt.BackColor = Theme.BgSurface;
