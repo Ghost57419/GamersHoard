@@ -48,11 +48,24 @@ namespace SeniorDesignProject
         public void SetScreenshots(string joined)
         {
             ScreenshotPaths = new List<string>();
-            if (string.IsNullOrWhiteSpace(joined)) return;
+
+            if (string.IsNullOrWhiteSpace(joined))
+                return;
 
             foreach (string p in joined.Split(';'))
             {
-                if (!string.IsNullOrWhiteSpace(p)) ScreenshotPaths.Add(p.Trim());
+                if (!string.IsNullOrWhiteSpace(p))
+                {
+                    ScreenshotPaths.Add(p.Trim());
+                }
+            }
+
+            // Debugging
+            Console.WriteLine($"Screenshots loaded: {ScreenshotPaths.Count}");
+
+            foreach (string path in ScreenshotPaths)
+            {
+                Console.WriteLine(path);
             }
         }
     }

@@ -113,8 +113,13 @@ namespace SeniorDesignProject
 
             // Show placeholder first
             _images.Clear();
-            _images.Add(ImageLoader.ImagePlaceholder());
+
+            _placeholderShot = ImageLoader.ImagePlaceholder();
+
+            _images.Add(_placeholderShot);
+
             _imageIndex = 0;
+
             ShowCurrentImage();
 
             LoadImagesAsync(game);
@@ -140,7 +145,7 @@ namespace SeniorDesignProject
                 {
                     Image shot = await task;
                     if (IsDisposed) return;
-                    if (shot == null) AddRealShot(shot, false);
+                    if (shot != null) AddRealShot(shot, false);
                 }
             }
             catch(Exception ex)
